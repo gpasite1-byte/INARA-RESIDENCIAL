@@ -86,7 +86,7 @@ export const CartCheckoutDrawer: React.FC<CartCheckoutDrawerProps> = ({
       .map((i) => `- ${i.quantity}x ${i.title}`)
       .join('%0A');
     const text = `Olá! Submeti um pedido de reserva/serviços no site do INARA Residencial Talatona.%0A%0ACódigo: ${order.orderCode}%0ACliente: ${order.customerName}%0ATelefone: ${order.customerPhone}%0AModalidade: ${order.paymentMethod}%0A%0AServiços selecionados:%0A${itemsList}`;
-    return `https://wa.me/244931943828?text=${text}`;
+    return `https://wa.me/244923931373?text=${text}`;
   };
 
   return (

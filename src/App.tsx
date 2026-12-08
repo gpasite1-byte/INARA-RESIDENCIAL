@@ -198,10 +198,17 @@ const GALLERY_ITEMS: GalleryItem[] = [
 ];
 
 const OFFICIAL_PHONES = [
+  { display: '+244 923 931 373', clean: '244923931373' },
   { display: '+244 931 943 828', clean: '244931943828' },
   { display: '+244 923 436 077', clean: '244923436077' },
   { display: '+244 931 893 859', clean: '244931893859' },
 ];
+
+const WHATSAPP_SCHEDULE_URL =
+  'https://wa.me/244923931373?text=' +
+  encodeURIComponent(
+    'Olá! Gostaria de agendar uma visita ao INARA Residencial Talatona e receber mais informações.'
+  );
 
 export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -580,7 +587,7 @@ export default function App() {
                   Agendar Visita
                 </button>
                 <a
-                  href="https://wa.me/244931943828?text=Ol%C3%A1!%20Gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20INARA%20Residencial%20Talatona."
+                  href={WHATSAPP_SCHEDULE_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => {
@@ -1405,7 +1412,9 @@ export default function App() {
                     Enviar Novo Pedido
                   </button>
                   <a
-                    href={`https://wa.me/244931943828?text=Ol%C3%A1!%20Acabei%20de%20registar%20o%20pedido%20${submittedLead.passCode}%20no%20site%20do%20INARA%20Residencial%20Talatona.`}
+                    href={`https://wa.me/244923931373?text=${encodeURIComponent(
+                      `Olá! Acabei de agendar/registar a minha visita ao INARA Residencial Talatona (Código: ${submittedLead.passCode}). Nome: ${submittedLead.fullName}.`
+                    )}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-2"
@@ -1465,7 +1474,7 @@ export default function App() {
           </div>
 
           <a
-            href="https://wa.me/244931943828?text=Ol%C3%A1!%20Gostaria%20de%20receber%20informa%C3%A7%C3%B5es%20sobre%20o%20INARA%20Residencial%20Talatona."
+            href={WHATSAPP_SCHEDULE_URL}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => trackMarketingEvent('whatsapp_click', { placement: 'contact_banner' })}
@@ -1513,7 +1522,7 @@ export default function App() {
 
       {/* Floating WhatsApp Business CTA */}
       <a
-        href="https://wa.me/244931943828?text=Ol%C3%A1!%20Estou%20no%20site%20do%20INARA%20Residencial%20Talatona%20e%20gostaria%20de%20atendimento."
+        href={WHATSAPP_SCHEDULE_URL}
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => trackMarketingEvent('whatsapp_click', { placement: 'floating_cta' })}
