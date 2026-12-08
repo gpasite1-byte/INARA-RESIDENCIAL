@@ -57,6 +57,7 @@ import {
   isDuplicateSubmission,
   submitLeadToSupabaseAndCRM,
   trackMarketingEvent,
+  trackMetaPixelLead,
   updateLeadStatus,
 } from './lib/supabaseLeadService';
 
@@ -399,7 +400,7 @@ export default function App() {
     try {
       const isVisitRequest =
         formInterest.toLowerCase().includes('visita') || Boolean(formDate);
-      const { lead, allLeads } = await submitLeadToSupabaseAndCRM({
+      const { lead, allLeads, persisted } = await submitLeadToSupabaseAndCRM({
         fullName: formName,
         phone: formPhone,
         email: formEmail,
@@ -410,8 +411,19 @@ export default function App() {
         consentAccepted: formConsent,
         isVisitRequest,
       });
+
+      if (!persisted) {
+        setFormError(
+          'Não foi possível confirmar a gravação do agendamento na base de dados. Tente novamente ou contacte-nos via WhatsApp.'
+        );
+        return;
+      }
+
       setLeads(allLeads);
       setSubmittedLead(lead);
+
+      // Fire Meta Pixel standard 'Lead' event ONLY after validated & confirmed registration
+      trackMetaPixelLead(lead);
     } finally {
       setIsSubmitting(false);
     }

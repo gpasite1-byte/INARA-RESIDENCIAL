@@ -219,6 +219,33 @@ function generateUniquePassCode(
   return `${prefix}-${Date.now().toString(36).toUpperCase()}`;
 }
 
+export function trackMetaPixelLead(lead: LeadRecord): boolean {
+  try {
+    if (!lead || !lead.passCode) return false;
+    if (firedLeadEventIds.has(lead.passCode)) return false;
+    firedLeadEventIds.add(lead.passCode);
+
+    const payload = {
+      content_name: lead.interest,
+      content_category: 'INARA Residencial Talatona',
+      utm_source: lead.utm.utm_source,
+      utm_campaign: lead.utm.utm_campaign,
+    };
+
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', 'generate_lead', payload);
+    }
+
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', 'Lead', payload, { eventID: lead.passCode });
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export async function submitLeadToSupabaseAndCRM(input: {
   fullName: string;
   phone: string;
@@ -229,7 +256,7 @@ export async function submitLeadToSupabaseAndCRM(input: {
   message: string;
   consentAccepted: boolean;
   isVisitRequest: boolean;
-}): Promise<{ lead: LeadRecord; allLeads: LeadRecord[] }> {
+}): Promise<{ lead: LeadRecord; allLeads: LeadRecord[]; persisted: boolean }> {
   const utm = captureUTMParams();
   const existing = getLeads();
   const passCode = generateUniquePassCode(input.isVisitRequest, existing);
@@ -263,17 +290,30 @@ export async function submitLeadToSupabaseAndCRM(input: {
 
   // 1. Supabase REST API Insert (protected by RLS policies on table `inara_leads`)
   if (supabaseUrl && supabaseAnonKey) {
+    const endpoint = `${supabaseUrl.replace(/\/$/, '')}/rest/v1/inara_leads`;
+    const headers = {
+      'Content-Type': 'application/json',
+      apikey: supabaseAnonKey,
+      Authorization: `Bearer ${supabaseAnonKey}`,
+      Prefer: 'return=minimal',
+    };
     try {
-      const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/inara_leads`, {
+      let response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          apikey: supabaseAnonKey,
-          Authorization: `Bearer ${supabaseAnonKey}`,
-          Prefer: 'return=minimal',
-        },
+        headers,
         body: JSON.stringify(dbPayload),
       });
+
+      // Fallback if the existing Supabase table does not yet include the `pass_code` column
+      if (!response.ok && response.status === 400) {
+        const { pass_code: _omit, ...corePayload } = dbPayload;
+        response = await fetch(endpoint, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify(corePayload),
+        });
+      }
+
       if (response.ok) {
         syncStatus = 'supabase_ok';
       }
@@ -317,26 +357,11 @@ export async function submitLeadToSupabaseAndCRM(input: {
   const allLeads = [lead, ...existing];
   const savedLocally = saveLeads(allLeads);
 
-  // Fire standard Meta Pixel 'Lead' event ONLY after confirmed database registration
+  // Confirm database persistence before allowing the form success handler to fire Meta Pixel Lead
   const supabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-  const dbRegistrationSucceeded = supabaseConfigured
-    ? syncStatus === 'supabase_ok'
-    : savedLocally;
+  const persisted = supabaseConfigured ? syncStatus === 'supabase_ok' : savedLocally;
 
-  if (dbRegistrationSucceeded) {
-    trackMarketingEvent(
-      'generate_lead',
-      {
-        content_name: input.interest,
-        content_category: 'INARA Residencial Talatona',
-        utm_source: utm.utm_source,
-        utm_campaign: utm.utm_campaign,
-      },
-      passCode
-    );
-  }
-
-  return { lead, allLeads };
+  return { lead, allLeads, persisted };
 }
 
 export function updateLeadStatus(id: string, status: LeadStatus): LeadRecord[] {
