@@ -1,185 +1,184 @@
 import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
-  Sparkles,
   MapPin,
   Calendar,
-  Download,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Phone,
-  Clock,
   Layers,
-  ChevronRight,
-  ChevronLeft,
   X,
-  Building,
+  Building2,
   Menu,
   MessageCircle,
   Landmark,
-  Check,
   Send,
   Eye,
-  Key,
   Sun,
-  Moon,
-  Play,
-  Pause,
-  Maximize2,
-  ArrowRight,
+  Home,
   Compass,
-  Award,
+  ShoppingBag,
+  Lock,
+  Play,
+  Mail,
+  ExternalLink,
+  AlertCircle,
 } from 'lucide-react';
 import {
-  CURRENCIES,
-  CurrencyCode,
   TYPOLOGIES,
   Typology,
   RoomSpec,
   PROJECT_INFO,
 } from './data/inaraData';
-import { formatPrice } from './utils/formatCurrency';
 import { ArchitecturalFloorplanSVG } from './components/ArchitecturalFloorplanSVG';
-import { BrochureModal } from './components/BrochureModal';
-import { StrategyAdvisorModal } from './components/StrategyAdvisorModal';
+import { InaraEcommerceSection } from './components/InaraEcommerceSection';
+import { CartCheckoutDrawer } from './components/CartCheckoutDrawer';
+import { VisitControlDashboard } from './components/VisitControlDashboard';
+import { PrivacyPolicyModal } from './components/PrivacyPolicyModal';
+import {
+  EcommerceOrder,
+  EcommerceOrderItem,
+  PageVisitLog,
+  addEcommerceOrder,
+  clearPageVisits,
+  getEcommerceOrders,
+  getPageVisits,
+  registerCurrentSessionVisit,
+  updateCurrentSessionVisit,
+  updateEcommerceOrderStatus,
+} from './utils/visitTracker';
+import {
+  LeadRecord,
+  LeadStatus,
+  deleteLeadRecord,
+  getLeads,
+  initAnalyticsScripts,
+  isDuplicateSubmission,
+  submitLeadToSupabaseAndCRM,
+  trackMarketingEvent,
+  updateLeadStatus,
+} from './lib/supabaseLeadService';
 
-// Clean Hero Cover Scenes (100% free of printed text, watermarks, or typography)
-interface HeroCoverScene {
+interface HeroSlide {
   id: string;
-  title: string;
-  period: string;
+  label: string;
   src: string;
-  type: 'image' | 'video';
-  badge: string;
-  description: string;
+  disclosure: 'Perspetiva 3D Ilustrativa' | 'Render 3D de Interiores';
 }
 
-const HERO_COVER_SCENES: HeroCoverScene[] = [
+const HERO_SLIDES: HeroSlide[] = [
   {
-    id: 'fachada-dourada',
-    title: 'Fachada Principal ao Pôr-do-Sol',
-    period: 'Fachada & Alameda',
-    src: '/media/showcase/inara-fachada-alameda.png',
-    type: 'image',
-    badge: '30 Moradias Duplex',
-    description: 'Arquitetura moderna com volumetria elegante, caixilharia ampla e acabamentos contemporâneos.',
+    id: 'masterplan',
+    label: 'Implantação Geral',
+    src: '/media/cover/inara-masterplan-day.jpg',
+    disclosure: 'Perspetiva 3D Ilustrativa',
   },
   {
-    id: 'piscinas-privadas',
-    title: 'Piscinas Privativas & Jardim Posterior',
-    period: 'Piscinas Privadas',
-    src: '/media/cover/inara-pools-twilight.jpg',
-    type: 'image',
-    badge: 'Lazer Individual',
-    description: 'Cada uma das 30 moradias possui a sua piscina privativa, deck solarium e área gourmet no jardim.',
+    id: 'living',
+    label: 'Living & Cozinha',
+    src: '/media/interiors/interior-1.jpg',
+    disclosure: 'Render 3D de Interiores',
   },
   {
-    id: 'clube-lazer',
-    title: 'Clube Privativo no Lote 31',
-    period: 'Clube & Solarium',
-    src: '/media/showcase/inara-clube-piscina.jpg',
-    type: 'image',
-    badge: '767 m² de Lazer',
-    description: 'Piscina de borda infinita, espaço lounge, quadras polidesportivas e portaria com segurança 24h.',
+    id: 'pool',
+    label: 'Piscina Privativa',
+    src: '/media/pool/pool-club-private.jpg',
+    disclosure: 'Perspetiva 3D Ilustrativa',
   },
   {
-    id: 'video-tour-3d',
-    title: 'Tour Arquitetônico 3D da Moradia',
-    period: 'Vídeo 3D Walkthrough',
-    src: '/media/videos/house-layout-reveal-loop.mp4',
-    type: 'video',
-    badge: 'Animação 3D HD',
-    description: 'Passeio virtual 3D revelando a planta técnica, distribuição dos 2 pisos e integração espacial.',
+    id: 'suite',
+    label: 'Suíte Master',
+    src: '/media/suites/suite-master-acoustic.jpg',
+    disclosure: 'Render 3D de Interiores',
   },
 ];
 
-// Official Campaign Graphic Assets (The 5 Key Flyers + Official Collateral)
-interface CampaignAsset {
+interface GalleryItem {
   id: string;
   title: string;
   subtitle: string;
   src: string;
-  categoryLabel: string;
-  badge: string;
-  aspect: string;
+  type: 'image' | 'video';
+  category: '3d' | 'obra' | 'video';
+  disclosureLabel: string;
 }
 
-const CAMPAIGN_ASSETS: CampaignAsset[] = [
+const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'localizacao-talatona',
-    title: 'Morar Bem Também É Estar Bem Localizado',
-    subtitle: 'Talatona: Via A4A (Estrada do Rio Cambambe). Próximo de escolas internacionais, Belas Shopping e vias rápidas.',
-    src: '/media/campaign/Post Inara 01.png',
-    categoryLabel: 'Pilar 01 • Localização',
-    badge: 'Talatona Nobre',
-    aspect: 'aspect-[4/5]',
+    id: 'g-masterplan',
+    title: 'Vista Aérea do Condomínio — Via A4A',
+    subtitle: 'Implantação das 30 moradias unifamiliares T4 Duplex e clube social no Lote 31.',
+    src: '/media/cover/inara-masterplan-day.jpg',
+    type: 'image',
+    category: '3d',
+    disclosureLabel: 'Perspetiva 3D Ilustrativa',
   },
   {
-    id: 'familia-conforto',
-    title: 'Viver Bem Não É Sorte, É Uma Escolha',
-    subtitle: 'Ambiente familiar e exclusivo. 30 moradias T4 Duplex com 4 suítes, acabamentos de luxo e piscina privativa.',
-    src: '/media/campaign/Post Inara 02.png',
-    categoryLabel: 'Pilar 02 • Família & Lazer',
-    badge: 'Sonho Realizado',
-    aspect: 'aspect-[4/5]',
-  },
-  {
-    id: 'standard-bank',
-    title: 'Sabia Que...? Financiamento Standard Bank Angola',
-    subtitle: 'Financiamento imobiliário facilitado pelo Standard Bank Angola, até 80% do valor e até 25 anos de amortização.',
-    src: '/media/campaign/Post Inara 03.png',
-    categoryLabel: 'Pilar 03 • Parceria Bancária',
-    badge: 'Crédito à Habitação',
-    aspect: 'aspect-square',
-  },
-  {
-    id: 'hero-drone',
-    title: 'O Que Está a Nascer Aqui Vai Surpreender-te',
-    subtitle: 'Grande vista aérea do canteiro de obras de 10.000 m² do Residencial Inara em Talatona, Luanda.',
+    id: 'g-obra-drone',
+    title: 'Evolução Real da Obra em Talatona',
+    subtitle: 'Registo aéreo real do terreno de 10.000 m² com fundações e alvenarias em curso.',
     src: '/media/campaign/Inara Residencial.png',
-    categoryLabel: 'Pilar 04 • A Obra Real',
-    badge: 'Capa Oficial',
-    aspect: 'aspect-[3/4]',
+    type: 'image',
+    category: 'obra',
+    disclosureLabel: 'Fotografia Real da Obra',
   },
   {
-    id: 'chaves-futuro',
-    title: 'Sua Nova Vida Começa Aqui!',
-    subtitle: 'Dê o primeiro passo para garantir a sua moradia de prestígio. Agende já a sua visita ao stand de vendas.',
-    src: '/media/campaign/Post Inara 04.png',
-    categoryLabel: 'Pilar 05 • Visita ao Stand',
-    badge: 'Chave na Mão',
-    aspect: 'aspect-[4/5]',
+    id: 'g-living',
+    title: 'Living Integrado & Cozinha Gourmet',
+    subtitle: 'Ambiente amplo com iluminação natural, mármore e integração social.',
+    src: '/media/interiors/interior-1.jpg',
+    type: 'image',
+    category: '3d',
+    disclosureLabel: 'Imagem 3D Ilustrativa',
   },
   {
-    id: 'capa-estilo',
-    title: 'Mais do que uma Casa, um Novo Estilo de Vida',
-    subtitle: '30 moradias unifamiliares T4 Duplex na Via A4A em Talatona, com clube de lazer e condomínio fechado.',
-    src: '/media/campaign/Capa Hinara 01.png',
-    categoryLabel: 'Estilo de Vida',
-    badge: '30 Moradias T4',
-    aspect: 'aspect-[3/4]',
+    id: 'g-pool',
+    title: 'Área Exterior & Piscina Privativa',
+    subtitle: 'Espaço de lazer individual com deck solarium em cada lote residencial.',
+    src: '/media/pool/pool-club-private.jpg',
+    type: 'image',
+    category: '3d',
+    disclosureLabel: 'Imagem 3D Ilustrativa',
   },
   {
-    id: 'obra-etapas',
-    title: 'Evolução das Obras em 4 Etapas',
-    subtitle: 'Painel oficial de acompanhamento das fundações, alvenarias e estruturas das 30 moradias.',
+    id: 'g-obra-etapas',
+    title: 'Painel de Acompanhamento Construtivo',
+    subtitle: 'Fases reais de execução estrutural pela equipa da Finest Investment Partners.',
     src: '/media/campaign/Inara Residencial 01.png',
-    categoryLabel: 'Evolução da Obra',
-    badge: 'Status Construtivo',
-    aspect: 'aspect-square',
+    type: 'image',
+    category: 'obra',
+    disclosureLabel: 'Fotografia Real da Obra',
   },
   {
-    id: 'sonho-realidade',
-    title: 'Transforme o Sonho da Casa Própria em Realidade',
-    subtitle: 'Construa um futuro de conforto, estabilidade e valorização patrimonial no coração de Talatona.',
-    src: '/media/campaign/Post Inara 05.png',
-    categoryLabel: 'Conquista Definitiva',
-    badge: 'Realização',
-    aspect: 'aspect-square',
+    id: 'g-suite',
+    title: 'Suíte Master & Closet Integrado',
+    subtitle: '4 quartos em suíte com varandas privativas e acabamento contemporâneo.',
+    src: '/media/suites/suite-master-acoustic.jpg',
+    type: 'image',
+    category: '3d',
+    disclosureLabel: 'Imagem 3D Ilustrativa',
+  },
+  {
+    id: 'g-video-layout',
+    title: 'Animação 3D — Distribuição da Moradia T4',
+    subtitle: 'Visualização audiovisual da arquitetura interior e exterior em 2 pisos.',
+    src: '/media/videos/house-layout-reveal-loop.mp4',
+    type: 'video',
+    category: 'video',
+    disclosureLabel: 'Vídeo 3D Ilustrativo',
+  },
+  {
+    id: 'g-video-pool',
+    title: 'Ambiente de Lazer & Piscina',
+    subtitle: 'Demonstração audiovisual do conceito de bem-estar ao ar livre.',
+    src: '/media/videos/pool-deck-solarium.mp4',
+    type: 'video',
+    category: 'video',
+    disclosureLabel: 'Vídeo 3D Ilustrativo',
   },
 ];
 
-// Official Phone Contacts
 const OFFICIAL_PHONES = [
   { display: '+244 931 943 828', clean: '244931943828' },
   { display: '+244 923 436 077', clean: '244923436077' },
@@ -187,256 +186,323 @@ const OFFICIAL_PHONES = [
 ];
 
 export default function App() {
-  const [currency, setCurrency] = useState<CurrencyCode>('AOA');
-  const [customCity, setCustomCity] = useState<string>('Talatona • Luanda');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [activeSlideIdx, setActiveSlideIdx] = useState(0);
+  const [galleryFilter, setGalleryFilter] = useState<'all' | '3d' | 'obra' | 'video'>('all');
+  const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
 
-  // Clean Hero Cover Scene Selector
-  const [activeCoverIdx, setActiveCoverIdx] = useState(0);
-
-  // Lightbox State for campaign artwork
-  const [lightboxAsset, setLightboxAsset] = useState<CampaignAsset | null>(null);
-
-  // Modals
-  const [isBrochureOpen, setIsBrochureOpen] = useState(false);
-  const [isStrategyOpen, setIsStrategyOpen] = useState(false);
-
-  // Architectural Floorplan Selector
+  // Floorplan state
   const [activeTypology, setActiveTypology] = useState<Typology>(TYPOLOGIES[0]);
   const [activeRoom, setActiveRoom] = useState<RoomSpec>(TYPOLOGIES[0].rooms[0]);
 
-  // Standard Bank Financing Calculator State
-  const [downPaymentPct, setDownPaymentPct] = useState<number>(20);
-  const [mortgageYears, setMortgageYears] = useState<number>(20);
+  // Modals & Drawers
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isAdminOpen, setIsAdminOpen] = useState(false);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
-  // Lead Visit Form State
+  // E-commerce Cart & CRM / Analytics State
+  const [cartItems, setCartItems] = useState<EcommerceOrderItem[]>([]);
+  const [pageVisits, setPageVisits] = useState<PageVisitLog[]>(() => getPageVisits());
+  const [currentSessionDuration, setCurrentSessionDuration] = useState(0);
+  const [leads, setLeads] = useState<LeadRecord[]>(() => getLeads());
+  const [orders, setOrders] = useState<EcommerceOrder[]>(() => getEcommerceOrders());
+
+  // Lead / Visit Form State (Spec §3)
   const [formName, setFormName] = useState('');
   const [formPhone, setFormPhone] = useState('');
   const [formEmail, setFormEmail] = useState('');
+  const [formInterest, setFormInterest] = useState('Agendar Visita ao Stand — Moradia T4 Duplex');
   const [formDate, setFormDate] = useState('');
+  const [formTimeSlot, setFormTimeSlot] = useState('10h00 — 11h30');
   const [formMessage, setFormMessage] = useState('');
-  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formConsent, setFormConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState(''); // Anti-spam hidden field
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [submittedLead, setSubmittedLead] = useState<LeadRecord | null>(null);
 
+  // Initialize GA4 & Meta Pixel if configured via env + Header scroll state
+  useEffect(() => {
+    initAnalyticsScripts();
+    const onScroll = () => setIsScrolled(window.scrollY > 40);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Gentle Hero Slideshow
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActiveSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 7000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  // Scroll reveal + automatic page visit tracker
   useEffect(() => {
     const revealTargets = document.querySelectorAll<HTMLElement>('[data-reveal]');
-    const taglineWords = document.querySelectorAll<HTMLElement>('[data-tagline-word]');
+    const session = registerCurrentSessionVisit();
+    setPageVisits(getPageVisits());
+
+    let seconds = 0;
+    const durationTimer = window.setInterval(() => {
+      seconds += 1;
+      setCurrentSessionDuration(seconds);
+      if (seconds % 5 === 0) {
+        setPageVisits(updateCurrentSessionVisit(session.id, undefined, seconds));
+      }
+    }, 1000);
 
     if (!('IntersectionObserver' in window)) {
-      revealTargets.forEach((element) => element.classList.add('is-visible'));
-      taglineWords.forEach((element) => element.classList.add('is-active'));
-      return;
+      revealTargets.forEach((el) => el.classList.add('is-visible'));
+      return () => window.clearInterval(durationTimer);
     }
 
-    const sectionObserver = new IntersectionObserver(
-      (entries, observer) => {
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+            if (entry.target.id) {
+              setPageVisits(updateCurrentSessionVisit(session.id, entry.target.id, seconds));
+            }
+            obs.unobserve(entry.target);
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
 
-    const wordObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-active');
-            observer.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.5, rootMargin: '0px 0px -12% 0px' }
-    );
-
-    revealTargets.forEach((element) => sectionObserver.observe(element));
-    taglineWords.forEach((element) => wordObserver.observe(element));
+    revealTargets.forEach((el) => revealObserver.observe(el));
 
     return () => {
-      sectionObserver.disconnect();
-      wordObserver.disconnect();
+      window.clearInterval(durationTimer);
+      revealObserver.disconnect();
+      updateCurrentSessionVisit(session.id, undefined, seconds);
     };
   }, []);
 
   const scrollToSection = (id: string) => {
     setMobileMenuOpen(false);
-    const element = document.getElementById(id);
-    if (element) {
-      const yOffset = -90;
-      const y = element.getBoundingClientRect().top + window.pageYOffset + yOffset;
+    const el = document.getElementById(id);
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.pageYOffset - 84;
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
 
-  const handleFormSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormSubmitted(true);
+  // E-commerce Cart Handlers
+  const handleAddToCart = (item: EcommerceOrderItem) => {
+    setCartItems((prev) => {
+      const existing = prev.find((i) => i.id === item.id);
+      if (existing) {
+        return prev.map((i) =>
+          i.id === item.id ? { ...i, quantity: i.quantity + item.quantity } : i
+        );
+      }
+      return [...prev, item];
+    });
   };
 
-  // Financing math
-  const basePriceEUR = activeTypology.basePriceEUR;
-  const downPaymentAmountEUR = Math.round((basePriceEUR * downPaymentPct) / 100);
-  const loanAmountEUR = basePriceEUR - downPaymentAmountEUR;
-  const monthlyInterestRate = 0.05 / 12;
-  const totalMonths = mortgageYears * 12;
-  const monthlyPaymentEUR =
-    loanAmountEUR > 0
-      ? Math.round(
-          (loanAmountEUR *
-            (monthlyInterestRate * Math.pow(1 + monthlyInterestRate, totalMonths))) /
-            (Math.pow(1 + monthlyInterestRate, totalMonths) - 1)
-        )
-      : 0;
+  const handleUpdateCartQty = (id: string, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((i) => (i.id === id ? { ...i, quantity: i.quantity + delta } : i))
+        .filter((i) => i.quantity > 0)
+    );
+  };
+
+  const handleRemoveCartItem = (id: string) => {
+    setCartItems((prev) => prev.filter((i) => i.id !== id));
+  };
+
+  const handleCompleteOrder = (payload: {
+    customerName: string;
+    customerPhone: string;
+    customerEmail: string;
+    paymentMethod: EcommerceOrder['paymentMethod'];
+  }) => {
+    const { order, orders: nextOrders } = addEcommerceOrder({
+      ...payload,
+      items: cartItems,
+      totalEUR: 0,
+    });
+    setOrders(nextOrders);
+    setCartItems([]);
+    return order;
+  };
+
+  // Lead & Visit Form Submission with Validation, Anti-Spam & Duplicate Guard (Spec §3)
+  const handleLeadSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError('');
+
+    // Honeypot spam protection
+    if (honeypot.trim() !== '') {
+      return;
+    }
+
+    if (formName.trim().length < 3) {
+      setFormError('Por favor, indique o seu nome completo.');
+      return;
+    }
+
+    const phoneDigits = formPhone.replace(/\D/g, '');
+    if (phoneDigits.length < 9) {
+      setFormError('Por favor, indique um número de telefone válido.');
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formEmail.trim())) {
+      setFormError('Por favor, indique um endereço de e-mail válido.');
+      return;
+    }
+
+    if (!formConsent) {
+      setFormError('É necessário aceitar o consentimento para tratamento de dados.');
+      return;
+    }
+
+    if (isDuplicateSubmission(formEmail, formPhone, formInterest)) {
+      setFormError(
+        'Este pedido já foi submetido recentemente. Aguarde alguns instantes ou contacte-nos via WhatsApp.'
+      );
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const isVisitRequest =
+        formInterest.toLowerCase().includes('visita') || Boolean(formDate);
+      const { lead, allLeads } = await submitLeadToSupabaseAndCRM({
+        fullName: formName,
+        phone: formPhone,
+        email: formEmail,
+        interest: formInterest,
+        preferredDate: formDate || undefined,
+        timeSlot: formDate ? formTimeSlot : undefined,
+        message: formMessage,
+        consentAccepted: formConsent,
+        isVisitRequest,
+      });
+      setLeads(allLeads);
+      setSubmittedLead(lead);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const totalCartItems = cartItems.reduce((acc, item) => acc + item.quantity, 0);
+  const filteredGallery =
+    galleryFilter === 'all'
+      ? GALLERY_ITEMS
+      : GALLERY_ITEMS.filter((item) => item.category === galleryFilter);
 
   return (
-    <div className="min-h-screen bg-white text-[#0F172A] antialiased selection:bg-[#0052CC]/20 selection:text-[#0052CC] font-sans">
+    <div className="min-h-screen bg-[#F8F8F6] text-[#0F1724] antialiased font-sans">
       {/* =====================================================================
-          TOP BAR (Finest Investment Partners & Direct Official Contacts)
+          MINIMALIST FLOATING HEADER (Transparent over Hero -> Frosted White on Scroll)
       ===================================================================== */}
-      <div className="bg-gradient-to-r from-[#0052CC] via-[#0066FF] to-[#3B0764] text-white px-4 py-2.5 text-xs">
-        <div className="max-w-[1380px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
-          <div className="flex items-center gap-3 font-medium">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-sm text-[11px] font-bold tracking-wide">
-              <Sparkles className="w-3 h-3 text-[#00D2FF]" />
-              LANÇAMENTO OFICIAL
-            </span>
-            <span className="hidden md:inline text-white/95">
-              30 Moradias T4 Duplex de Alto Padrão em Talatona • Financiamento <strong>Standard Bank Angola</strong>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-4 text-[11.5px]">
-            <div className="flex items-center gap-2 text-white/95">
-              <Phone className="w-3.5 h-3.5 text-[#00D2FF]" />
-              <span className="font-mono-spec font-medium hidden sm:inline">Vendas:</span>
-              <a
-                href={`tel:${OFFICIAL_PHONES[0].clean}`}
-                className="font-mono-spec font-bold hover:text-[#00D2FF] transition-colors"
-              >
-                {OFFICIAL_PHONES[0].display}
-              </a>
-            </div>
-
-            <div className="h-3 w-px bg-white/25 hidden sm:block" />
-
-            <div className="flex items-center gap-1 bg-black/25 px-2 py-0.5 rounded-md border border-white/15">
-              {(['AOA', 'EUR', 'BRL'] as CurrencyCode[]).map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setCurrency(c)}
-                  className={`px-1.5 py-0.5 rounded text-[10px] font-mono-spec transition-colors cursor-pointer ${
-                    currency === c ? 'bg-white text-[#0052CC] font-bold' : 'text-white/70 hover:text-white'
-                  }`}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* =====================================================================
-          MAIN HEADER & NAVIGATION (Dual Brand Identity & Clean Montserrat Font)
-      ===================================================================== */}
-      <header className="site-header sticky top-3 z-40 mx-3 rounded-2xl border border-white/70 bg-white/90 shadow-lg shadow-slate-900/5 backdrop-blur-xl transition-all sm:mx-auto sm:w-[calc(100%-4rem)] sm:max-w-[1380px]">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 h-20 sm:h-24 flex items-center justify-between">
-          {/* Dual Brand: Inara Residencial Talatona + Finest Investment Partners */}
-          <div className="flex items-center gap-4 sm:gap-6">
-            {/* Logomarca Oficial INARA Residencial Talatona (Original com cores e organizacao exatas) */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+          isScrolled
+            ? 'bg-white/95 backdrop-blur-md border-b border-[#E8E7E2] shadow-xs text-[#0F1724]'
+            : 'bg-gradient-to-b from-[#0F1724]/70 via-[#0F1724]/30 to-transparent text-white'
+        }`}
+      >
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
+          {/* Original INARA Logomarca + Finest Sub-brand */}
+          <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={() => scrollToSection('hero')}
-              className="flex items-center group cursor-pointer"
-              title="INARA Residêncial Talatona"
+              className="flex items-center gap-3 group cursor-pointer"
+              title="INARA Residencial Talatona"
             >
               <img
                 src="/media/logo/inara-logomarca-oficial.jpg"
                 alt="INARA RESIDÊNCIAL TALATONA"
-                className="h-14 sm:h-18 w-auto rounded-xl shadow-sm border border-slate-200/80 object-contain group-hover:scale-105 transition-transform"
+                className="h-11 sm:h-13 w-auto rounded-lg border border-white/20 object-contain group-hover:scale-103 transition-transform shadow-sm"
               />
             </button>
-
-            <div className="hidden lg:block h-10 w-px bg-slate-200" />
-
-            {/* Finest Investment Partners Official Sub-Brand */}
-            <div className="hidden lg:flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#581C87] via-[#0052CC] to-[#00D2FF] p-0.5 flex items-center justify-center shadow-xs">
-                <div className="w-full h-full bg-white rounded-full flex items-center justify-center">
-                  <span className="text-[#0052CC] font-bold text-xs leading-none">F</span>
-                </div>
-              </div>
-              <div className="leading-none">
-                <span className="block text-[12.5px] font-extrabold text-slate-900 tracking-[0.2em] uppercase">
-                  FINEST
-                </span>
-                <span className="block mt-1 text-[9.5px] font-bold text-slate-600 uppercase tracking-[0.14em]">
-                  Investment Partners
-                </span>
-              </div>
+            <div className={`hidden xl:block h-7 w-px ${isScrolled ? 'bg-[#E8E7E2]' : 'bg-white/20'}`} />
+            <div className="hidden xl:block leading-none">
+              <span className={`block text-[10px] font-bold uppercase tracking-[0.22em] ${isScrolled ? 'text-[#0F1724]' : 'text-white'}`}>
+                FINEST
+              </span>
+              <span className={`block text-[8.5px] font-semibold uppercase tracking-[0.16em] mt-1 ${isScrolled ? 'text-[#8A94A6]' : 'text-white/70'}`}>
+                Investment Partners
+              </span>
             </div>
           </div>
 
-          {/* Desktop Nav Links (Bold Plus Jakarta Sans Typography) */}
-          <nav className="hidden lg:flex items-center gap-6 xl:gap-7 font-bold text-[13.5px] text-slate-800">
-            <button
-              onClick={() => scrollToSection('hero')}
-              className="nav-link hover:text-[#0052CC] transition-colors cursor-pointer py-1"
-            >
-              Início
+          {/* Clean Minimalist Navigation */}
+          <nav
+            className={`hidden lg:flex items-center gap-6 text-xs font-semibold ${
+              isScrolled ? 'text-[#475569]' : 'text-white/85'
+            }`}
+          >
+            <button onClick={() => scrollToSection('institucional')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+              Empreendimento
             </button>
-            <button
-              onClick={() => scrollToSection('obra')}
-              className="nav-link hover:text-[#0052CC] transition-colors cursor-pointer flex items-center gap-1.5 py-1"
-            >
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>A Obra Real</span>
+            <button onClick={() => scrollToSection('diferenciais')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+              Diferenciais
             </button>
-            <button
-              onClick={() => scrollToSection('plantas')}
-              className="nav-link hover:text-[#0052CC] transition-colors cursor-pointer py-1"
-            >
-              Moradias T4
+            <button onClick={() => scrollToSection('galeria')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+              Galeria
             </button>
-            <button
-              onClick={() => scrollToSection('financiamento')}
-              className="nav-link hover:text-[#0052CC] transition-colors cursor-pointer text-[#0052CC] py-1 font-extrabold flex items-center gap-1.5"
-            >
-              <Landmark className="w-3.5 h-3.5" />
-              <span>Standard Bank</span>
+            <button onClick={() => scrollToSection('plantas')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+              Plantas T4
             </button>
-            <button
-              onClick={() => scrollToSection('localizacao')}
-              className="nav-link hover:text-[#0052CC] transition-colors cursor-pointer py-1"
-            >
+            <button onClick={() => scrollToSection('ecommerce')} className={`nav-link font-bold cursor-pointer py-1 ${isScrolled ? 'text-[#9B773E] hover:text-[#0F1724]' : 'text-[#DFC08A] hover:text-white'}`}>
+              Reservas &amp; Serviços
+            </button>
+            <button onClick={() => scrollToSection('localizacao')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
               Localização
-            </button>
-            <button
-              onClick={() => scrollToSection('campanha')}
-              className="nav-link hover:text-[#0052CC] transition-colors cursor-pointer py-1"
-            >
-              A Campanha
             </button>
           </nav>
 
-          {/* Header Action Button (Official Campaign Style) */}
-          <div className="hidden sm:flex items-center gap-3">
+          {/* Header Actions: Cart + Protected Admin + Schedule CTA */}
+          <div className="hidden sm:flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setIsBrochureOpen(true)}
-              className="px-4 py-2.5 rounded-full border border-slate-300 hover:border-[#0052CC] text-slate-800 hover:text-[#0052CC] text-[13px] font-bold tracking-[-0.01em] transition-all cursor-pointer flex items-center gap-2"
+              onClick={() => setIsCartOpen(true)}
+              title="Meu Pedido E-commerce"
+              className={`px-3.5 py-2 rounded-full border text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all ${
+                isScrolled
+                  ? 'border-[#E8E7E2] hover:border-[#C49A5C] bg-[#F8F8F6] text-[#0F1724]'
+                  : 'border-white/25 hover:border-[#C49A5C] bg-white/10 backdrop-blur-md text-white'
+              }`}
             >
-              <Download className="w-3.5 h-3.5" />
-              <span>Brochura PDF</span>
+              <ShoppingBag className="w-3.5 h-3.5 text-[#C49A5C]" />
+              <span className="hidden xl:inline">Pedido</span>
+              <span className="px-1.5 py-0.5 rounded-full bg-[#C49A5C] text-[#0F1724] text-[10px] font-mono-spec font-bold">
+                {totalCartItems}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsAdminOpen(true)}
+              title="Painel Administrativo Protegido"
+              className={`px-3 py-2 rounded-full border text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all ${
+                isScrolled
+                  ? 'border-[#E8E7E2] hover:border-[#0F1724] bg-white text-[#5A6577] hover:text-[#0F1724]'
+                  : 'border-white/20 hover:border-white/50 bg-white/5 backdrop-blur-md text-white/80 hover:text-white'
+              }`}
+            >
+              <Lock className="w-3.5 h-3.5 text-[#C49A5C]" />
+              <span className="hidden xl:inline">Admin</span>
             </button>
 
             <button
               type="button"
               onClick={() => scrollToSection('agendar')}
-              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#581C87] to-[#0052CC] hover:from-[#4C1D95] hover:to-[#004085] text-white text-[13px] font-bold tracking-[-0.01em] transition-all shadow-md shadow-blue-500/20 hover:shadow-lg cursor-pointer flex items-center gap-2"
+              className={`btn-sheen px-4 py-2 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-sm transition-all ${
+                isScrolled
+                  ? 'bg-[#0F1724] hover:bg-[#1B2638] text-white'
+                  : 'bg-[#C49A5C] hover:bg-[#B58E52] text-[#0F1724]'
+              }`}
             >
               <Calendar className="w-3.5 h-3.5" />
               <span>Agendar Visita</span>
@@ -445,72 +511,46 @@ export default function App() {
 
           {/* Mobile Menu Toggle */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-800"
+            className={`lg:hidden p-2 rounded-xl border ${
+              isScrolled ? 'border-[#E8E7E2] text-[#0F1724]' : 'border-white/25 text-white'
+            }`}
             aria-label="Abrir menu"
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
-          <div className="lg:hidden bg-white border-b border-slate-200 px-6 py-6 space-y-4">
-            <div className="flex flex-col gap-3 font-bold text-[15px] text-slate-800">
-              <button
-                onClick={() => scrollToSection('hero')}
-                className="text-left py-2 hover:text-[#0052CC]"
-              >
-                Início
-              </button>
-              <button
-                onClick={() => scrollToSection('obra')}
-                className="text-left py-2 hover:text-[#0052CC] flex items-center gap-2"
-              >
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span>A Obra Real</span>
-              </button>
-              <button
-                onClick={() => scrollToSection('plantas')}
-                className="text-left py-2 hover:text-[#0052CC]"
-              >
-                Moradias T4 Duplex
-              </button>
-              <button
-                onClick={() => scrollToSection('financiamento')}
-                className="text-left py-2 text-[#0052CC]"
-              >
-                Financiamento Standard Bank
-              </button>
-              <button
-                onClick={() => scrollToSection('localizacao')}
-                className="text-left py-2 hover:text-[#0052CC]"
-              >
-                Localização em Talatona
-              </button>
-              <button
-                onClick={() => scrollToSection('campanha')}
-                className="text-left py-2 hover:text-[#0052CC]"
-              >
-                A Campanha Oficial
-              </button>
+          <div className="lg:hidden bg-white border-t border-[#E8E7E2] px-6 py-5 space-y-4">
+            <div className="flex flex-col gap-2.5 text-sm font-semibold text-[#0F1724]">
+              <button onClick={() => scrollToSection('institucional')} className="text-left py-1.5">Empreendimento</button>
+              <button onClick={() => scrollToSection('diferenciais')} className="text-left py-1.5">Diferenciais</button>
+              <button onClick={() => scrollToSection('galeria')} className="text-left py-1.5">Galeria</button>
+              <button onClick={() => scrollToSection('plantas')} className="text-left py-1.5">Plantas T4</button>
+              <button onClick={() => scrollToSection('ecommerce')} className="text-left py-1.5 text-[#9B773E]">Reservas &amp; Serviços</button>
+              <button onClick={() => scrollToSection('localizacao')} className="text-left py-1.5">Localização</button>
             </div>
-
-            <div className="pt-4 border-t border-slate-200 flex flex-col gap-2.5">
+            <div className="pt-3 border-t border-[#E8E7E2] grid grid-cols-2 gap-2">
               <button
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  setIsBrochureOpen(true);
+                  setIsCartOpen(true);
                 }}
-                className="w-full py-3 rounded-xl border border-slate-300 text-slate-800 text-xs font-bold uppercase tracking-wider text-center"
+                className="py-2.5 rounded-xl border border-[#E8E7E2] text-xs font-bold text-[#0F1724]"
               >
-                Descarregar Dossier PDF
+                Pedido ({totalCartItems})
               </button>
               <button
-                onClick={() => scrollToSection('agendar')}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-[#581C87] to-[#0052CC] text-white text-xs font-bold uppercase tracking-wider text-center shadow"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  setIsAdminOpen(true);
+                }}
+                className="py-2.5 rounded-xl border border-[#E8E7E2] text-xs font-bold text-[#5A6577]"
               >
-                Agende a Sua Visita ao Stand
+                Painel Admin
               </button>
             </div>
           </div>
@@ -518,265 +558,469 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          1. HERO COVER (Clean Architectural & Lifestyle Showcase - 100% Free of Embedded Text)
+          1. HERO SECTION (Full-Bleed Minimalist Dark-Tinted Architectural Aerial View)
       ===================================================================== */}
-      <section id="hero" className="hero-section relative min-h-[88vh] lg:min-h-[94vh] flex items-start overflow-hidden bg-[#0A1A3A]">
-        {/* Background Clean Media Layer (100% Text-Free Architectural Visuals) */}
+      <section
+        id="hero"
+        data-reveal
+        className="relative min-h-[90vh] lg:min-h-[95vh] flex items-end overflow-hidden bg-[#0F1724] pt-20"
+      >
+        {/* Background Slideshow with Subtle Ken Burns */}
         <div className="absolute inset-0 z-0">
-          {HERO_COVER_SCENES.map((scene, idx) => (
-            <div
-              key={scene.id}
-              className={`hero-scene absolute inset-0 ${
-                idx === activeCoverIdx ? 'is-active opacity-100' : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              {scene.type === 'video' ? (
-                <video
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  className="hero-cover-image w-full h-full object-cover object-center"
-                >
-                  <source src={scene.src} type="video/mp4" />
-                </video>
-              ) : (
+          {HERO_SLIDES.map((slide, idx) => {
+            const active = idx === activeSlideIdx;
+            return (
+              <div
+                key={slide.id}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                  active ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                }`}
+              >
                 <img
-                  src={scene.src}
-                  alt={scene.title}
+                  key={active ? `${slide.id}-on` : slide.id}
+                  src={slide.src}
+                  alt={slide.label}
                   fetchPriority={idx === 0 ? 'high' : 'auto'}
                   decoding="async"
-                  className="hero-cover-image w-full h-full object-cover object-center"
+                  className={`w-full h-full object-cover object-center ${
+                    active ? 'animate-ken-burns' : ''
+                  }`}
                 />
-              )}
-              {/* A restrained overlay keeps the architecture visible while preserving contrast. */}
-              <div className="hero-image-shade absolute inset-0" />
-            </div>
-          ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1724]/88 via-[#0F1724]/45 to-[#0F1724]/35" />
+              </div>
+            );
+          })}
         </div>
 
-        {/* Subtle Inara Watermark on Cover Image */}
-        <img
-          src="/media/logo/inara-logo-horizontal-white.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none select-none absolute top-6 right-5 sm:top-10 sm:right-10 z-10 w-40 sm:w-56 lg:w-72 h-auto opacity-55 drop-shadow-[0_4px_14px_rgba(7,19,44,0.45)]"
-        />
+        {/* Clear 3D Disclosure Badge (Spec §7) */}
+        <div className="absolute top-24 right-5 sm:top-24 sm:right-8 z-20 px-3 py-1 rounded-full bg-[#0F1724]/65 backdrop-blur-md border border-white/15 text-[10px] font-medium text-white/80 tracking-wide">
+          {HERO_SLIDES[activeSlideIdx].disclosure}
+        </div>
 
-        <div className="hero-content relative z-10 mx-auto flex w-full max-w-[1380px] px-4 pt-8 pb-20 sm:px-8 sm:pt-12 lg:pt-14">
-          <div className="hero-copy space-y-3 rounded-2xl p-4 text-white sm:space-y-3.5 sm:p-6">
-            <div className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/85 sm:text-[11px]">
-              <MapPin className="h-3.5 w-3.5 text-[#B8D9FF]" />
+        {/* Hero Copy */}
+        <div className="relative z-20 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-16 sm:py-24">
+          <div className="max-w-2xl space-y-5 text-white">
+            <div className="hero-rise inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-[#C49A5C]/40 text-[#DFC08A] text-[10.5px] font-bold uppercase tracking-[0.22em]">
+              <MapPin className="w-3.5 h-3.5 text-[#C49A5C]" />
               <span>Via A4A · Talatona, Luanda</span>
             </div>
 
-            <h1 className="hero-title text-2xl font-semibold leading-tight tracking-tight text-white sm:text-3xl lg:text-4xl">
-              Um novo jeito de viver <span className="text-[#D7E8FF]">em Talatona.</span>
+            <h1 className="hero-rise hero-rise-delay-1 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-white">
+              INARA Residencial{' '}
+              <span className="text-shimmer-gold block sm:inline">Talatona.</span>
             </h1>
 
-            <p className="max-w-sm text-xs leading-relaxed text-white/90 sm:text-sm">
-              Moradias T4 Duplex com 4 suítes, jardim e piscina privativa.
+            <p className="hero-rise hero-rise-delay-2 text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-xl font-normal">
+              Condomínio fechado de alto padrão composto por <strong>30 moradias unifamiliares T4 Duplex de 217 m²</strong>, em terreno de 10.000 m², com clube de lazer privativo no Lote 31 e parceria de financiamento <strong>Standard Bank Angola</strong>.
             </p>
 
-            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-medium text-white/90">
-              <span>30 moradias</span>
-              <span>217 m²</span>
-              <span>4 suítes</span>
-            </div>
+            <div className="hero-rise hero-rise-delay-3 pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button
+                type="button"
+                onClick={() => scrollToSection('agendar')}
+                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#C49A5C] hover:bg-[#B58E52] text-[#0F1724] text-xs font-bold uppercase tracking-wider shadow-lg transition-all cursor-pointer"
+              >
+                <Calendar className="w-4 h-4" />
+                <span>Agendar Visita Privada</span>
+              </button>
 
-            <button
-              type="button"
-              onClick={() => scrollToSection('agendar')}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#0A256C] shadow-md transition-transform hover:-translate-y-0.5 active:translate-y-0 [text-shadow:none]"
-            >
-              <Calendar className="h-3.5 w-3.5" />
-              <span>Agendar visita</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection('ecommerce')}
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+              >
+                <ShoppingBag className="w-4 h-4 text-[#DFC08A]" />
+                <span>Reservas &amp; Serviços</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Clean Scene Selector (Fachada / Piscinas / Clube / Vídeo 3D) */}
-        <div className="hero-scene-selector absolute bottom-4 left-4 right-4 sm:left-auto sm:right-8 sm:bottom-8 z-20 flex flex-wrap items-center justify-center gap-1.5 bg-slate-950/75 backdrop-blur-xl p-1.5 rounded-full border border-white/20 shadow-xl">
-          {HERO_COVER_SCENES.map((scene, idx) => (
+        {/* Minimal Slide Switcher */}
+        <div className="absolute bottom-5 right-4 sm:right-8 z-20 flex items-center gap-1.5 bg-[#0F1724]/70 backdrop-blur-md p-1 rounded-full border border-white/15">
+          {HERO_SLIDES.map((slide, idx) => (
             <button
-              key={scene.id}
-              onClick={() => setActiveCoverIdx(idx)}
-              aria-label={`Mostrar imagem: ${scene.period}`}
-              className={`hero-scene-button px-3.5 py-2 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5 ${
-                idx === activeCoverIdx
-                  ? 'bg-white text-[#07132C] shadow-md'
+              key={slide.id}
+              type="button"
+              onClick={() => setActiveSlideIdx(idx)}
+              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                idx === activeSlideIdx
+                  ? 'bg-white text-[#0F1724]'
                   : 'text-white/70 hover:text-white'
               }`}
             >
-              {scene.type === 'video' ? (
-                <Play className="w-3.5 h-3.5 text-cyan-300" />
-              ) : idx === 0 ? (
-                <Sun className="w-3.5 h-3.5 text-amber-300" />
-              ) : idx === 1 ? (
-                <Moon className="w-3.5 h-3.5 text-cyan-300" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
-              )}
-              <span className="hidden sm:inline">{scene.period}</span>
+              {slide.label}
             </button>
           ))}
         </div>
       </section>
 
       {/* =====================================================================
-          2. METRICS & HIGHLIGHTS RIBBON
+          2. APRESENTAÇÃO INSTITUCIONAL (Exact Minimalist 3-Card Layout from Mockup)
       ===================================================================== */}
-      <div className="bg-[#07132C] text-white border-b border-slate-800">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-8 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-          <div className="space-y-1">
-            <span className="block text-3xl sm:text-4xl font-black text-[#00D2FF]">30</span>
-            <span className="block text-xs uppercase tracking-widest text-slate-300 font-bold">
-              Moradias Exclusivas T4
+      <section
+        id="institucional"
+        data-reveal
+        className="reveal-section py-20 sm:py-24 bg-[#F8F8F6] px-4 sm:px-8"
+      >
+        <div className="max-w-[1160px] mx-auto space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
+              RESIDENCIAL INARA TALATONA
             </span>
-            <span className="block text-[11px] text-slate-400">100% Suítes com Varandas</span>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-[#0F1724]">
+              Um lugar para viver bem,{' '}
+              <span className="text-[#8A94A6] font-semibold">
+                um endereço para ficar.
+              </span>
+            </h2>
+            <p className="text-sm text-[#5A6577] leading-relaxed">
+              Promovido pela <strong>Finest Investment Partners</strong>, o INARA combina arquitetura contemporânea, privacidade de baixa densidade e acesso direto às principais infraestruturas de Talatona.
+            </p>
           </div>
 
-          <div className="space-y-1">
-            <span className="block text-3xl sm:text-4xl font-black text-[#00D2FF]">10.000 m²</span>
-            <span className="block text-xs uppercase tracking-widest text-slate-300 font-bold">
-              Terreno Nobre na Via A4A
-            </span>
-            <span className="block text-[11px] text-slate-400">31 Lotes Urbanizados em Talatona</span>
-          </div>
-
-          <div className="space-y-1">
-            <span className="block text-3xl sm:text-4xl font-black text-[#00D2FF]">Lote 31</span>
-            <span className="block text-xs uppercase tracking-widest text-slate-300 font-bold">
-              Clube Social & Lazer
-            </span>
-            <span className="block text-[11px] text-slate-400">767 m² de Equipamentos Privativos</span>
-          </div>
-
-          <div className="space-y-1">
-            <span className="block text-3xl sm:text-4xl font-black text-[#00D2FF]">Standard Bank</span>
-            <span className="block text-xs uppercase tracking-widest text-slate-300 font-bold">
-              Parceiro Oficial
-            </span>
-            <span className="block text-[11px] text-slate-400">Crédito à Habitação Facilitado</span>
-          </div>
-        </div>
-      </div>
-
-      <section className="tagline-section px-4 py-20 sm:px-8 sm:py-28" aria-label="O estilo de vida Inara">
-        <div className="mx-auto max-w-[920px] text-center">
-          <span className="mb-6 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#0052CC]">
-            <span className="h-px w-8 bg-[#0052CC]/40" />
-            Residencial Inara
-            <span className="h-px w-8 bg-[#0052CC]/40" />
-          </span>
-          <h2 className="tagline-title text-3xl font-semibold leading-tight tracking-tight sm:text-5xl">
-            {['Um lugar para viver bem.', 'Um endereço para chegar mais perto.'].map((line) => {
-              const words = line.split(' ');
+          {/* 3 Clean Minimalist White Cards */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              {
+                icon: Home,
+                title: '30 Moradias T4 Duplex',
+                desc: 'Residências unifamiliares de 217 m² com 4 suítes com varanda, jardim privativo e 2 lugares de estacionamento.',
+              },
+              {
+                icon: Sun,
+                title: 'Terreno Nobre de 10.000 m²',
+                desc: 'Implantado na Via A4A (Estrada do Rio Cambambe) em 31 lotes urbanizados com baixa densidade construtiva.',
+              },
+              {
+                icon: ShieldCheck,
+                title: 'Clube Lote 31 & Segurança',
+                desc: '767 m² dedicados ao lazer privativo dos moradores, portaria com controlo de acesso 24h e financiamento Standard Bank.',
+              },
+            ].map((card) => {
+              const Icon = card.icon;
               return (
-                <span className="tagline-line" key={line}>
-                  {words.map((word, index) => (
-                    <React.Fragment key={`${word}-${index}`}>
-                      <span className="tagline-word" data-tagline-word>
-                        {word}
-                      </span>
-                      {index < words.length - 1 ? ' ' : null}
-                    </React.Fragment>
-                  ))}
-                </span>
+                <div
+                  key={card.title}
+                  className="p-8 rounded-2xl bg-white border border-[#E8E7E2] hover:border-[#C49A5C]/60 hover:shadow-lg transition-all duration-300 text-center space-y-3"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-[#F8F8F6] border border-[#E8E7E2] text-[#0F1724] flex items-center justify-center mx-auto">
+                    <Icon className="w-5 h-5 text-[#9B773E]" />
+                  </div>
+                  <h3 className="text-base font-bold text-[#0F1724]">{card.title}</h3>
+                  <p className="text-xs text-[#5A6577] leading-relaxed">{card.desc}</p>
+                </div>
               );
             })}
-          </h2>
+          </div>
         </div>
       </section>
 
       {/* =====================================================================
-          3. PILAR 04 & OBRA REAL ("O QUE ESTÁ A NASCER AQUI VAI SURPREENDER-TE")
+          3. DIFERENCIAIS & CARACTERÍSTICAS ARQUITECTÓNICAS (Exact 2x2 Grid + Center Gold Arrow)
       ===================================================================== */}
-      <section id="obra" data-reveal className="reveal-section py-20 sm:py-28 bg-slate-50 border-y border-slate-200">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 space-y-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left 6 Cols: Real Construction Multi-Stage Panel */}
-            <div className="lg:col-span-6 space-y-4">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200 shadow-2xl bg-slate-900 group">
-                <img
-                  src="/media/campaign/Inara Residencial 01.png"
-                  alt="Status da Construção das 30 Moradias Inara Talatona"
-                  className="w-full h-auto object-cover group-hover:scale-102 transition-transform duration-500"
-                />
-                <div className="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider shadow">
-                  ● OBRAS EM RITMO ACELERADO
-                </div>
-              </div>
+      <section
+        id="diferenciais"
+        data-reveal
+        className="reveal-section py-20 sm:py-28 bg-white border-y border-[#E8E7E2] px-4 sm:px-8"
+      >
+        <div className="max-w-[1160px] mx-auto space-y-12">
+          {/* Split Header matching the mockup */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-5 space-y-3">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
+                ARQUITETURA &amp; DIFERENCIAIS
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1724] leading-tight tracking-tight">
+                O Que Está a Nascer <br />
+                Vai Surpreender-te
+              </h2>
+              <p className="text-xs sm:text-sm text-[#5A6577] leading-relaxed">
+                Cada moradia foi projetada para maximizar luz natural, ventilação cruzada e conforto familiar, com obras em curso na Via A4A acompanhadas com total transparência.
+              </p>
             </div>
 
-            {/* Right 6 Cols: Engineering Transparency & Construction Stages */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-100 text-[#0052CC] text-xs font-bold uppercase tracking-widest">
-                <Building className="w-3.5 h-3.5" />
-                <span>PILAR 04 • ENGENHARIA & TRANSPARÊNCIA</span>
+            <div className="lg:col-span-7 space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#0F1724]">
+                    <span className="w-2 h-2 rounded-full bg-[#C49A5C]" />
+                    <span>Engenharia &amp; Execução Real</span>
+                  </div>
+                  <p className="text-xs text-[#5A6577] leading-relaxed">
+                    Estrutura em betão armado, paredes duplas com conforto termoacústico e infraestruturas viárias e técnicas enterradas.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center gap-2 text-xs font-bold text-[#0F1724]">
+                    <span className="w-2 h-2 rounded-full bg-[#C49A5C]" />
+                    <span>Parceria Standard Bank Angola</span>
+                  </div>
+                  <p className="text-xs text-[#5A6577] leading-relaxed">
+                    Possibilidade de acesso a crédito à habitação através do Standard Bank Angola, com apoio documental da nossa equipa.
+                  </p>
+                </div>
               </div>
 
-              <h2 className="text-3xl sm:text-5xl font-black text-[#0F172A] tracking-tight leading-tight">
-                O Que Está a Nascer Aqui <br />
-                <span className="text-[#0052CC]">Vai Surpreender-te</span>
+              <div className="flex justify-start lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('galeria')}
+                  className="btn-sheen px-5 py-2.5 rounded-full bg-[#0F1724] hover:bg-[#1B2638] text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-2 transition-all"
+                >
+                  <span>Explorar Galeria Completa</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#C49A5C]" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* 2x2 Rounded Architectural Grid with Centered Champagne-Gold Arrow Badge */}
+          <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {[
+              {
+                src: '/media/cover/inara-masterplan-day.jpg',
+                caption: 'Implantação Geral — 30 Moradias T4',
+                badge: 'Perspetiva 3D Ilustrativa',
+              },
+              {
+                src: '/media/campaign/Inara Residencial 01.png',
+                caption: 'Obras Reais em Andamento — Talatona',
+                badge: 'Fotografia Real da Obra',
+              },
+              {
+                src: '/media/interiors/interior-1.jpg',
+                caption: 'Living Integrado & Cozinha Gourmet',
+                badge: 'Imagem 3D Ilustrativa',
+              },
+              {
+                src: '/media/pool/pool-club-private.jpg',
+                caption: 'Espaço Exterior & Piscina Privativa',
+                badge: 'Imagem 3D Ilustrativa',
+              },
+            ].map((item) => (
+              <div
+                key={item.caption}
+                className="group relative h-60 sm:h-72 rounded-2xl overflow-hidden bg-[#0F1724] border border-[#E8E7E2]"
+              >
+                <img
+                  src={item.src}
+                  alt={item.caption}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1724]/80 via-transparent to-transparent" />
+                <span className="absolute top-3 right-3 px-2.5 py-0.5 rounded-full bg-[#0F1724]/75 backdrop-blur-xs text-[10px] font-medium text-white/90">
+                  {item.badge}
+                </span>
+                <span className="absolute bottom-3.5 left-4 text-xs sm:text-sm font-semibold text-white">
+                  {item.caption}
+                </span>
+              </div>
+            ))}
+
+            {/* Centered Circular Champagne-Gold Accent Arrow (Exact Signature Detail from Mockup) */}
+            <button
+              type="button"
+              onClick={() => scrollToSection('galeria')}
+              aria-label="Ver galeria completa"
+              className="hidden md:flex absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-[#C49A5C] hover:bg-[#B58E52] text-white items-center justify-center shadow-xl border-4 border-white cursor-pointer transition-transform hover:scale-110"
+            >
+              <ArrowRight className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* =====================================================================
+          4. GALERIA FOTOGRÁFICA E AUDIOVISUAL (With Strict 3D vs Real Labels)
+      ===================================================================== */}
+      <section
+        id="galeria"
+        data-reveal
+        className="reveal-section py-20 sm:py-24 bg-[#F8F8F6] px-4 sm:px-8"
+      >
+        <div className="max-w-[1280px] mx-auto space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E8E7E2] pb-6">
+            <div className="space-y-1.5">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
+                GALERIA FOTOGRÁFICA &amp; AUDIOVISUAL
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1724] tracking-tight">
+                Perspetivas 3D, Obra Real &amp; Vídeos
               </h2>
+            </div>
 
-              <p className="text-slate-600 text-base leading-relaxed">
-                No <strong>Residencial Inara</strong>, cada cliente acompanha a evolução real da sua futura moradia. As obras estão em pleno andamento na Via A4A em Talatona, com alvenarias estruturais e fundações rigorosamente executadas pela equipa da <strong>Finest Investment Partners</strong>.
-              </p>
+            <div className="flex flex-wrap gap-2">
+              {(
+                [
+                  { id: 'all', label: 'Tudo' },
+                  { id: '3d', label: 'Imagens 3D Ilustrativas' },
+                  { id: 'obra', label: 'Obra Real' },
+                  { id: 'video', label: 'Vídeos 3D' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setGalleryFilter(tab.id)}
+                  className={`px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer border ${
+                    galleryFilter === tab.id
+                      ? 'bg-[#0F1724] text-white border-[#0F1724]'
+                      : 'bg-white text-[#5A6577] border-[#E8E7E2] hover:border-[#C49A5C]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
-              {/* Construction Stages Checklist */}
-              <div className="space-y-3.5 pt-2">
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-start gap-3.5 shadow-sm">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 font-bold" />
-                  </div>
-                  <div>
-                    <strong className="text-sm text-slate-900 block font-bold">Etapa 01: Terraplanagem & Infraestruturas Viárias</strong>
-                    <p className="text-xs text-slate-500 mt-0.5">Ruas internas, rede de água, saneamento e valas técnicas de eletricidade e fibra ótica.</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {filteredGallery.map((item) => (
+              <div
+                key={item.id}
+                onClick={() => setLightboxItem(item)}
+                className="group cursor-pointer rounded-2xl overflow-hidden bg-white border border-[#E8E7E2] hover:border-[#C49A5C] hover:shadow-xl transition-all flex flex-col"
+              >
+                <div className="relative h-52 bg-[#0F1724] overflow-hidden">
+                  {item.type === 'video' ? (
+                    <video
+                      muted
+                      loop
+                      playsInline
+                      autoPlay
+                      className="w-full h-full object-cover"
+                    >
+                      <source src={item.src} type="video/mp4" />
+                    </video>
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                  )}
+                  <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#0F1724]/80 text-white text-[9.5px] font-semibold">
+                    {item.disclosureLabel}
+                  </span>
+                  <div className="absolute bottom-3 right-3 w-8 h-8 rounded-full bg-white/90 text-[#0F1724] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    {item.type === 'video' ? <Play className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                   </div>
                 </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-start gap-3.5 shadow-sm">
-                  <div className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Check className="w-3.5 h-3.5 font-bold" />
-                  </div>
-                  <div>
-                    <strong className="text-sm text-slate-900 block font-bold">Etapa 02: Fundações & Lajes de Betão Armado</strong>
-                    <p className="text-xs text-slate-500 mt-0.5">Estrutura antissísmica, vigas de reforço e contenções de alto padrão de engenharia.</p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-blue-200 bg-blue-50/50 flex items-start gap-3.5 shadow-sm">
-                  <div className="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <Clock className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <strong className="text-sm text-[#0052CC] block font-bold">Etapa 03: Alvenarias dos 2 Pisos & Coberturas (Em Curso)</strong>
-                    <p className="text-xs text-slate-600 mt-0.5">Paredes duplas com isolamento termoacústico e divisão interna dos 4 quartos em suíte.</p>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 flex items-start gap-3.5 shadow-sm opacity-80">
-                  <div className="w-6 h-6 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center shrink-0 mt-0.5">
-                    <Key className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <strong className="text-sm text-slate-900 block font-bold">Etapa 04: Acabamentos Nobres & Entrega das Chaves</strong>
-                    <p className="text-xs text-slate-500 mt-0.5">Revestimentos, caixilharia, louças sanitárias, pintura e ligação ao clube privativo.</p>
-                  </div>
+                <div className="p-4 space-y-1">
+                  <h3 className="text-sm font-bold text-[#0F1724] leading-snug">{item.title}</h3>
+                  <p className="text-[11.5px] text-[#5A6577] line-clamp-2">{item.subtitle}</p>
                 </div>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-              {/* CTA to Visit Construction Site */}
-              <div className="pt-2">
+      {/* =====================================================================
+          5. TIPOLOGIAS & PLANTAS DAS MORADIAS (Verified Specs Only — Spec §7)
+      ===================================================================== */}
+      <section
+        id="plantas"
+        data-reveal
+        className="reveal-section py-20 sm:py-24 bg-white border-y border-[#E8E7E2] px-4 sm:px-8"
+      >
+        <div className="max-w-[1280px] mx-auto space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E8E7E2] pb-6">
+            <div className="space-y-1.5">
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
+                <Layers className="w-3.5 h-3.5 text-[#C49A5C]" />
+                TIPOLOGIAS &amp; PLANTAS TÉCNICAS
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1724] tracking-tight">
+                30 Moradias T4 Duplex de 217 m²
+              </h2>
+              <p className="text-sm text-[#5A6577] max-w-xl">
+                Inspecione a planta técnica interativa clicando nas divisões para ver dimensões e distribuição dos ambientes.
+              </p>
+            </div>
+
+            <div className="bg-[#F8F8F6] p-1 rounded-xl border border-[#E8E7E2] flex gap-1">
+              {TYPOLOGIES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTypology(t);
+                    setActiveRoom(t.rooms[0]);
+                  }}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    activeTypology.id === t.id
+                      ? 'bg-[#0F1724] text-white'
+                      : 'text-[#5A6577] hover:text-[#0F1724]'
+                  }`}
+                >
+                  {t.name}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-8">
+              <ArchitecturalFloorplanSVG
+                typology={activeTypology}
+                activeRoom={activeRoom}
+                onSelectRoom={setActiveRoom}
+              />
+            </div>
+
+            <div className="lg:col-span-4">
+              <div className="p-6 rounded-2xl bg-[#F8F8F6] border border-[#E8E7E2] space-y-4">
+                <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#9B773E] block">
+                  FICHA TÉCNICA CONFIRMADA
+                </span>
+                <h3 className="text-xl font-bold text-[#0F1724]">
+                  Moradia Unifamiliar T4 Duplex
+                </h3>
+
+                <div className="divide-y divide-[#E8E7E2] text-xs">
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Área Bruta de Construção</span>
+                    <strong className="font-mono-spec text-[#0F1724]">{PROJECT_INFO.houseAbcM2}</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Lotes Residenciais</span>
+                    <strong className="font-mono-spec text-[#0F1724]">{PROJECT_INFO.lotsSizeRange}</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Logradouros Privativos</span>
+                    <strong className="font-mono-spec text-[#0F1724]">{PROJECT_INFO.logradourosRange}</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Quartos</span>
+                    <strong className="text-[#0F1724]">4 Quartos (100% Suítes)</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Estacionamento</span>
+                    <strong className="text-[#0F1724]">2 Vagas Privativas</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Financiamento</span>
+                    <strong className="text-[#0F1724]">Standard Bank Angola</strong>
+                  </div>
+                  <div className="py-2.5 flex justify-between">
+                    <span className="text-[#5A6577]">Tabela &amp; Disponibilidade</span>
+                    <strong className="text-[#9B773E]">Sob Consulta Comercial</strong>
+                  </div>
+                </div>
+
                 <button
                   type="button"
                   onClick={() => scrollToSection('agendar')}
-                  className="px-6 py-3.5 rounded-full bg-[#0052CC] hover:bg-[#004085] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow cursor-pointer inline-flex items-center gap-2"
+                  className="btn-sheen w-full py-3 rounded-full bg-[#0F1724] hover:bg-[#1B2638] text-white text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
-                  <Calendar className="w-4 h-4" />
-                  <span>Visitar o Canteiro de Obras em Talatona</span>
+                  Solicitar Tabela Oficial
                 </button>
               </div>
             </div>
@@ -785,446 +1029,147 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          4. PILAR 03 — PARCERIA STANDARD BANK ANGOLA ("SABIA QUE...?")
+          6. INFRA-ESTRUTURAS CONFIRMADAS + E-COMMERCE INTEGRADO (Exact 3x2 Grid)
       ===================================================================== */}
-      <section id="financiamento" data-reveal className="reveal-section py-20 sm:py-28 px-4 sm:px-8 max-w-[1380px] mx-auto">
-        <div className="rounded-3xl bg-gradient-to-br from-[#0052CC] via-[#0066FF] to-[#3B0764] text-white p-8 sm:p-14 lg:p-16 shadow-2xl overflow-hidden relative">
-          <div className="absolute inset-0 blueprint-grid-dark opacity-20 pointer-events-none" />
+      <InaraEcommerceSection
+        cartItems={cartItems}
+        onAddToCart={handleAddToCart}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
 
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left 5 Cols: Campaign Artwork Card */}
-            <div className="lg:col-span-5 flex justify-center">
+      {/* Confirmed Infrastructures & Standard Bank Strip */}
+      <section className="py-16 bg-white border-b border-[#E8E7E2] px-4 sm:px-8">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-5">
+          {[
+            {
+              icon: ShieldCheck,
+              title: 'Portaria & Acesso Controlado',
+              desc: 'Controlo de entradas e saídas 24h na Via A4A com muro perimetral.',
+            },
+            {
+              icon: Building2,
+              title: 'Lote 31 — Clube de Apoio',
+              desc: '767 m² dedicados exclusivamente a lazer e convívio dos moradores.',
+            },
+            {
+              icon: Landmark,
+              title: 'Parceria Standard Bank',
+              desc: 'Financiamento imobiliário facilitado através do Standard Bank Angola.',
+            },
+            {
+              icon: Compass,
+              title: 'Registo Predial Confirmado',
+              desc: 'Prédio nº 1062-Talatona da 2ª Secção da Conservatória de Luanda.',
+            },
+          ].map((inf) => {
+            const Icon = inf.icon;
+            return (
               <div
-                onClick={() =>
-                  setLightboxAsset(
-                    CAMPAIGN_ASSETS.find((a) => a.id === 'standard-bank') || null
-                  )
-                }
-                className="cursor-pointer group relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 max-w-sm"
+                key={inf.title}
+                className="p-5 rounded-2xl bg-[#F8F8F6] border border-[#E8E7E2] space-y-2"
               >
-                <img
-                  src="/media/campaign/Post Inara 03.png"
-                  alt="Sabia que...? Financiamento Standard Bank Angola"
-                  className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute bottom-3 left-3 right-3 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full text-center text-xs font-semibold text-white/90">
-                  Clique para ampliar o comunicado oficial
-                </div>
+                <Icon className="w-5 h-5 text-[#C49A5C]" />
+                <h3 className="text-sm font-bold text-[#0F1724]">{inf.title}</h3>
+                <p className="text-xs text-[#5A6577] leading-relaxed">{inf.desc}</p>
               </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* =====================================================================
+          7. LOCALIZAÇÃO & MAPA GOOGLE MAPS (Spec §2.7 & §4)
+      ===================================================================== */}
+      <section
+        id="localizacao"
+        data-reveal
+        className="reveal-section py-20 sm:py-24 bg-[#F8F8F6] px-4 sm:px-8"
+      >
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-5 space-y-5">
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
+              <MapPin className="w-3.5 h-3.5 text-[#C49A5C]" />
+              LOCALIZAÇÃO PRIVILEGIADA
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1724] leading-tight tracking-tight">
+              No Coração de Talatona, Via A4A
+            </h2>
+            <p className="text-sm text-[#5A6577] leading-relaxed">
+              Situado na <strong>{PROJECT_INFO.address}</strong>, o Residencial Inara oferece acesso rápido a escolas internacionais, Belas Shopping, centros empresariais, bancos e clínicas de referência.
+            </p>
+
+            <div className="p-4 rounded-xl bg-white border border-[#E8E7E2] text-xs space-y-1">
+              <span className="text-[#8A94A6] font-mono-spec block">COORDENADAS GPS OFICIAIS</span>
+              <strong className="font-mono-spec text-[#0F1724]">{PROJECT_INFO.coordinates}</strong>
             </div>
 
-            {/* Right 7 Cols: Financing Benefits & Calculator */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/20 backdrop-blur-md text-[#00D2FF] text-xs font-bold uppercase tracking-widest">
-                <Landmark className="w-4 h-4" />
-                <span>PILAR 03 • PARCERIA FINANCEIRA ESTRATÉGICA</span>
-              </div>
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=-8.925925,13.194494"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-sheen inline-flex items-center gap-2 px-5 py-3 rounded-full bg-[#0F1724] hover:bg-[#1B2638] text-white text-xs font-semibold uppercase tracking-wider transition-all"
+            >
+              <span>Abrir Rota no Google Maps</span>
+              <ExternalLink className="w-3.5 h-3.5 text-[#C49A5C]" />
+            </a>
+          </div>
 
-              <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-                Sabia Que...? <br />
-                <span className="text-[#00D2FF]">Pode Financiar pelo Standard Bank Angola</span>
-              </h2>
+          <div className="lg:col-span-7">
+            <div className="rounded-2xl overflow-hidden border border-[#E8E7E2] shadow-lg bg-white h-[360px] sm:h-[420px]">
+              <iframe
+                title="Mapa de Localização — INARA Residencial Talatona"
+                src="https://www.google.com/maps?q=-8.925925,13.194494&z=15&output=embed"
+                width="100%"
+                height="100%"
+                style={{ border: 0 }}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <p className="text-slate-100 text-base sm:text-lg leading-relaxed">
-                O <strong>INARA Residencial Talatona</strong> oferece aos seus clientes a possibilidade de <strong>financiamento bancário através do Standard Bank Angola</strong>, facilitando o caminho para a realização do sonho da casa própria com suporte e agilidade.
-              </p>
+      {/* =====================================================================
+          8. FORMULÁRIO DE AGENDAMENTO DE VISITAS & CAPTAÇÃO DE LEADS (Spec §3)
+      ===================================================================== */}
+      <section
+        id="agendar"
+        data-reveal
+        className="reveal-section py-20 sm:py-24 bg-white border-t border-[#E8E7E2] px-4 sm:px-8"
+      >
+        <div className="max-w-[920px] mx-auto space-y-10">
+          <div className="text-center space-y-2.5 max-w-xl mx-auto">
+            <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
+              AGENDAMENTO &amp; ATENDIMENTO COMERCIAL
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-[#0F1724] tracking-tight">
+              Agende a Sua Visita ao Stand
+            </h2>
+            <p className="text-sm text-[#5A6577]">
+              Preencha os seus dados para receber a apresentação oficial, agendar visita ao terreno na Via A4A ou simular o financiamento Standard Bank Angola.
+            </p>
+          </div>
 
-              {/* 3 Bank Highlights */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-                <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
-                  <span className="text-xs uppercase tracking-wider text-[#00D2FF] font-bold block mb-1">
-                    Até 80% Financiado
-                  </span>
-                  <p className="text-xs text-slate-200">
-                    Pague apenas a entrada de 20% e parcele o restante pelo banco.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
-                  <span className="text-xs uppercase tracking-wider text-[#00D2FF] font-bold block mb-1">
-                    Até 25 Anos de Prazo
-                  </span>
-                  <p className="text-xs text-slate-200">
-                    Prestações calculadas de forma suave para planejar o futuro da família.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20">
-                  <span className="text-xs uppercase tracking-wider text-[#00D2FF] font-bold block mb-1">
-                    Apoio Documental
-                  </span>
-                  <p className="text-xs text-slate-200">
-                    A equipa da Finest Investment Partners apoia na instrução do dossiê.
-                  </p>
-                </div>
-              </div>
-
-              {/* Quick Interactive Mortgage Calculator */}
-              <div className="p-6 rounded-2xl bg-black/40 border border-white/20 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-3">
-                  <span className="text-xs uppercase tracking-wider text-[#00D2FF] font-bold">
-                    Simulação Rápida • Moradia T4 Duplex ({formatPrice(basePriceEUR, currency)})
-                  </span>
-                  <span className="text-xs text-slate-300">
-                    Entrada: {downPaymentPct}% • {mortgageYears} Anos
-                  </span>
-                </div>
+          <div className="p-6 sm:p-10 rounded-3xl bg-[#F8F8F6] border border-[#E8E7E2] shadow-sm">
+            {!submittedLead ? (
+              <form onSubmit={handleLeadSubmit} className="space-y-5" noValidate>
+                {/* Honeypot anti-spam field (hidden from human users) */}
+                <input
+                  type="text"
+                  name="company_website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  className="hidden"
+                  aria-hidden="true"
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs text-slate-300 mb-1">
-                      Sinal de Entrada ({downPaymentPct}%):
-                    </label>
-                    <input
-                      type="range"
-                      min={15}
-                      max={50}
-                      step={5}
-                      value={downPaymentPct}
-                      onChange={(e) => setDownPaymentPct(Number(e.target.value))}
-                      className="w-full accent-[#00D2FF] cursor-pointer"
-                    />
-                    <strong className="text-sm font-mono-spec text-white block mt-1">
-                      {formatPrice(downPaymentAmountEUR, currency)}
-                    </strong>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs text-slate-300 mb-1">
-                      Prazo do Crédito ({mortgageYears} Anos):
-                    </label>
-                    <input
-                      type="range"
-                      min={5}
-                      max={25}
-                      step={5}
-                      value={mortgageYears}
-                      onChange={(e) => setMortgageYears(Number(e.target.value))}
-                      className="w-full accent-[#00D2FF] cursor-pointer"
-                    />
-                    <strong className="text-sm font-mono-spec text-[#00D2FF] block mt-1">
-                      Estimativa: ~{formatPrice(monthlyPaymentEUR, currency)} / mês
-                    </strong>
-                  </div>
-                </div>
-
-                <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[11px] text-slate-300 italic">
-                    * Simulação indicativa sujeita a aprovação pelo Standard Bank Angola.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection('agendar')}
-                    className="px-5 py-2.5 rounded-full bg-white text-[#0052CC] hover:bg-slate-100 font-bold text-xs uppercase tracking-wider transition-colors shadow cursor-pointer"
-                  >
-                    Pedir Simulação Oficial ao Stand
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          5. PILAR 02 — MORADIAS T4 DUPLEX & PLANTA TÉCNICA INTERATIVA
-      ===================================================================== */}
-      <section id="plantas" data-reveal className="reveal-section py-20 sm:py-28 px-4 sm:px-8 max-w-[1380px] mx-auto space-y-12">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-50 text-[#0052CC] text-xs font-bold uppercase tracking-widest">
-              <Layers className="w-3.5 h-3.5" />
-              <span>PILAR 02 • ARQUITETURA & PLANTAS TÉCNICAS</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black text-[#0F172A] tracking-tight">
-              30 Moradias T4 Duplex de 217 m²
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
-              Explore a prancha técnica interativa de arquitetura. Clique em cada divisão da planta para inspecionar áreas úteis, dimensões e orientação solar.
-            </p>
-          </div>
-
-          {/* Typology Switcher */}
-          <div className="bg-slate-100 p-1.5 rounded-2xl flex gap-1.5 border border-slate-200">
-            {TYPOLOGIES.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => {
-                  setActiveTypology(t);
-                  setActiveRoom(t.rooms[0]);
-                }}
-                className={`px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
-                  activeTypology.id === t.id
-                    ? 'bg-[#0052CC] text-white shadow-md'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {t.name}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Technical Blueprint Floorplan Viewer */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-8">
-            <ArchitecturalFloorplanSVG
-              typology={activeTypology}
-              activeRoom={activeRoom}
-              onSelectRoom={setActiveRoom}
-            />
-          </div>
-
-          {/* Right 4 Cols: Typology Features & Official Specs */}
-          <div className="lg:col-span-4 space-y-6">
-            <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200 space-y-4 shadow-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-xs uppercase font-bold tracking-widest text-[#0052CC]">
-                  ESPECIFICAÇÕES DA MORADIA
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
-                  {activeTypology.availableUnits} Disponíveis
-                </span>
-              </div>
-
-              <h3 className="text-2xl font-bold text-slate-900">
-                {activeTypology.name} ({activeTypology.totalArea} m²)
-              </h3>
-
-              <div className="divide-y divide-slate-200 text-xs sm:text-sm">
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Área Bruta de Construção:</span>
-                  <strong className="text-slate-900 font-mono-spec">217 m²</strong>
-                </div>
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Quartos / Suítes:</span>
-                  <strong className="text-slate-900 font-bold">4 Quartos (100% Suítes)</strong>
-                </div>
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Varandas Privativas:</span>
-                  <strong className="text-slate-900">Em todas as suítes</strong>
-                </div>
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Piscina Privativa:</span>
-                  <strong className="text-slate-900 text-[#0052CC] font-bold">Incluída no Jardim</strong>
-                </div>
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Churrasqueira & Lazer:</span>
-                  <strong className="text-slate-900">Espaço Gourmet Integrado</strong>
-                </div>
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Vagas de Garagem:</span>
-                  <strong className="text-slate-900">2 Vagas Privativas</strong>
-                </div>
-                <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-slate-500">Valor de Tabela:</span>
-                  <strong className="text-base text-[#0052CC] font-black font-mono-spec">
-                    {formatPrice(activeTypology.basePriceEUR, currency)}
-                  </strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => scrollToSection('agendar')}
-                className="w-full py-3.5 rounded-full bg-gradient-to-r from-[#581C87] to-[#0052CC] text-white font-bold text-xs uppercase tracking-wider transition-all shadow hover:shadow-lg cursor-pointer text-center block"
-              >
-                Bloquear Reserva desta Moradia
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          6. PILAR 01 — LOCALIZAÇÃO PRIVILEGIADA EM TALATONA ("MORAR BEM TAMBÉM É ESTAR BEM LOCALIZADO")
-      ===================================================================== */}
-      <section id="localizacao" data-reveal className="reveal-section py-20 sm:py-28 bg-slate-50 border-y border-slate-200">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 space-y-16">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            {/* Left 6 Cols: Narrative & Distances */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-blue-100 text-[#0052CC] text-xs font-bold uppercase tracking-widest">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>PILAR 01 • LOCALIZAÇÃO PRIVILEGIADA EM TALATONA</span>
-              </div>
-
-              <h2 className="text-3xl sm:text-5xl font-black text-[#0F172A] tracking-tight leading-tight">
-                Morar Bem Também É <br />
-                <span className="text-[#0052CC]">Estar Bem Localizado</span>
-              </h2>
-
-              <p className="text-slate-600 text-base leading-relaxed">
-                Implantado num terreno nobre de <strong>10.000 m²</strong> na <strong>Via A4A (Estrada do Rio Cambambe)</strong>, o Residencial Inara coloca a sua família no coração pulsante e valorizado de Talatona, com acesso fácil a tudo o que precisa.
-              </p>
-
-              {/* Distances Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                  <span className="text-xs font-bold text-[#0052CC] uppercase tracking-wider block">
-                    Escolas Internacionais
-                  </span>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Escola Portuguesa de Luanda e Colégio Internacional a poucos minutos.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                  <span className="text-xs font-bold text-[#0052CC] uppercase tracking-wider block">
-                    Shopping & Conveniência
-                  </span>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Belas Shopping, supermercados gourmet e restaurantes de referência.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                  <span className="text-xs font-bold text-[#0052CC] uppercase tracking-wider block">
-                    Centros Empresariais & Bancos
-                  </span>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Bancos, embaixadas, SIAC e edifícios corporativos de Talatona.
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                  <span className="text-xs font-bold text-[#0052CC] uppercase tracking-wider block">
-                    Saúde & Clínicas
-                  </span>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Hospitais de referência, clínicas privadas e farmácias 24 horas.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Right 6 Cols: Official Location Graphic Asset */}
-            <div className="lg:col-span-6 flex justify-center">
-              <div
-                onClick={() =>
-                  setLightboxAsset(
-                    CAMPAIGN_ASSETS.find((a) => a.id === 'localizacao-talatona') || null
-                  )
-                }
-                className="cursor-pointer group relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white max-w-md"
-              >
-                <img
-                  src="/media/campaign/Post Inara 01.png"
-                  alt="Morar bem também é estar bem localizado em Talatona"
-                  className="w-full h-auto object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute bottom-4 left-4 right-4 bg-slate-950/80 backdrop-blur-md px-4 py-2 rounded-full text-center text-xs font-semibold text-white">
-                  Clique para ampliar o flyer oficial
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          7. A CAMPANHA OFICIAL — GALERIA DAS PEÇAS GRÁFICAS
-      ===================================================================== */}
-      <section id="campanha" data-reveal className="reveal-section py-20 sm:py-28 px-4 sm:px-8 max-w-[1380px] mx-auto">
-        <div className="space-y-12">
-          {/* Section Header */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0052CC] font-bold text-xs uppercase tracking-widest">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>IDENTIDADE & PEÇAS OFICIAIS</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-black text-[#0F172A] tracking-tight">
-                Peças da Campanha Residencial Inara
-              </h2>
-              <p className="text-slate-600 text-sm sm:text-base max-w-2xl leading-relaxed">
-                Todas as peças oficiais criadas para a divulgação do empreendimento. Clique para ampliar em alta resolução com a arte completa.
-              </p>
-            </div>
-
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              8 Peças Oficiais Disponíveis
-            </span>
-          </div>
-
-          {/* Campaign Pieces Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {CAMPAIGN_ASSETS.map((asset) => (
-              <div
-                key={asset.id}
-                onClick={() => setLightboxAsset(asset)}
-                className="group cursor-pointer rounded-3xl overflow-hidden border border-slate-200 bg-white hover:border-[#0052CC] transition-all duration-300 hover:shadow-2xl hover:-translate-y-1 flex flex-col"
-              >
-                <div className={`relative ${asset.aspect} overflow-hidden bg-slate-900`}>
-                  <img
-                    src={asset.src}
-                    alt={asset.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                  {/* Badge */}
-                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-white/95 backdrop-blur-md text-[#0052CC] font-bold text-[10px] uppercase tracking-wider shadow">
-                    {asset.badge}
-                  </span>
-
-                  {/* Zoom Icon */}
-                  <div className="absolute bottom-4 right-4 w-9 h-9 rounded-full bg-white/90 text-[#0052CC] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-lg">
-                    <Eye className="w-4 h-4" />
-                  </div>
-                </div>
-
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0052CC] block">
-                      {asset.categoryLabel}
-                    </span>
-                    <h3 className="font-bold text-base sm:text-lg text-slate-900 group-hover:text-[#0052CC] transition-colors mt-0.5 leading-snug">
-                      {asset.title}
-                    </h3>
-                    <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">
-                      {asset.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#0052CC]">
-                    <span>Inspecionar Peça</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================================
-          8. PILAR 05 — AGENDAMENTO DE VISITA NO STAND ("SUA NOVA VIDA COMEÇA AQUI!")
-      ===================================================================== */}
-      <section id="agendar" data-reveal className="reveal-section py-20 sm:py-28 bg-gradient-to-br from-slate-950 via-[#0A192F] to-[#1E1B4B] text-white">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-8 space-y-12">
-          <div className="max-w-2xl mx-auto text-center space-y-3">
-            <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/10 backdrop-blur-md text-[#00D2FF] text-xs font-bold uppercase tracking-widest">
-              <Calendar className="w-3.5 h-3.5" />
-              <span>PILAR 05 • STAND DE VENDAS NO TERRENO</span>
-            </div>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Sua Nova Vida Começa Aqui!
-            </h2>
-            <p className="text-slate-300 text-sm sm:text-base">
-              Venha conhecer a implantação, a maquete física e o ritmo de obras na Via A4A em Talatona. A nossa equipa de consultores está pronta para atendê-lo.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start max-w-4xl mx-auto">
-            {/* Left 7 Cols: Form */}
-            <div className="lg:col-span-7 bg-white/5 backdrop-blur-md p-6 sm:p-8 rounded-3xl border border-white/15 shadow-2xl">
-              {!formSubmitted ? (
-                <form onSubmit={handleFormSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      O Seu Nome Completo
+                    <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                      Nome completo *
                     </label>
                     <input
                       type="text"
@@ -1232,344 +1177,368 @@ export default function App() {
                       value={formName}
                       onChange={(e) => setFormName(e.target.value)}
                       placeholder="Ex: Dr. António Silva"
-                      className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#00D2FF]"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        Telefone / WhatsApp
-                      </label>
-                      <input
-                        type="tel"
-                        required
-                        value={formPhone}
-                        onChange={(e) => setFormPhone(e.target.value)}
-                        placeholder="+244 9..."
-                        className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#00D2FF]"
-                      />
-                    </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                      Telefone / WhatsApp *
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      value={formPhone}
+                      onChange={(e) => setFormPhone(e.target.value)}
+                      placeholder="+244 9XX XXX XXX"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
+                    />
+                  </div>
+                </div>
 
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                        E-mail
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={formEmail}
-                        onChange={(e) => setFormEmail(e.target.value)}
-                        placeholder="seu@email.com"
-                        className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#00D2FF]"
-                      />
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                      E-mail *
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={formEmail}
+                      onChange={(e) => setFormEmail(e.target.value)}
+                      placeholder="nome@empresa.co.ao"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
+                    />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Data Preferida para Visita
+                    <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                      Interesse *
+                    </label>
+                    <select
+                      value={formInterest}
+                      onChange={(e) => setFormInterest(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
+                    >
+                      <option value="Agendar Visita ao Stand — Moradia T4 Duplex">
+                        Agendar Visita ao Stand — Moradia T4 Duplex
+                      </option>
+                      <option value="Solicitar Tabela Comercial & Disponibilidade">
+                        Solicitar Tabela Comercial &amp; Disponibilidade
+                      </option>
+                      <option value="Informações de Financiamento Standard Bank Angola">
+                        Financiamento Standard Bank Angola
+                      </option>
+                      <option value="Investimento Imobiliário / Aquisição Corporativa">
+                        Investimento / Aquisição Corporativa
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                      Data Preferida para Visita (Opcional)
                     </label>
                     <input
                       type="date"
                       value={formDate}
                       onChange={(e) => setFormDate(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:border-[#00D2FF]"
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
-                      Mensagem ou Questão
+                    <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                      Horário Preferido
                     </label>
-                    <textarea
-                      rows={3}
-                      value={formMessage}
-                      onChange={(e) => setFormMessage(e.target.value)}
-                      placeholder="Gostaria de agendar visita e receber a tabela oficial de lançamento..."
-                      className="w-full px-4 py-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder:text-slate-400 text-sm focus:outline-none focus:border-[#00D2FF]"
-                    />
+                    <select
+                      value={formTimeSlot}
+                      onChange={(e) => setFormTimeSlot(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
+                    >
+                      <option value="09h00 — 10h30">09h00 — 10h30</option>
+                      <option value="10h00 — 11h30">10h00 — 11h30</option>
+                      <option value="14h00 — 15h30">14h00 — 15h30</option>
+                      <option value="16h00 — 17h30">16h00 — 17h30</option>
+                    </select>
                   </div>
+                </div>
 
-                  <button
-                    type="submit"
-                    className="w-full py-4 rounded-full bg-gradient-to-r from-[#581C87] to-[#0052CC] hover:from-[#4C1D95] hover:to-[#004085] text-white font-bold text-xs uppercase tracking-widest transition-all shadow-xl shadow-blue-500/30 cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <Send className="w-4 h-4" />
-                    <span>Confirmar Agendamento de Visita</span>
-                  </button>
-                </form>
-              ) : (
-                <div className="py-8 text-center space-y-3">
-                  <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto">
-                    <CheckCircle2 className="w-8 h-8" />
+                <div>
+                  <label className="block text-xs font-bold text-[#0F1724] mb-1.5">
+                    Mensagem
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={formMessage}
+                    onChange={(e) => setFormMessage(e.target.value)}
+                    placeholder="Indique questões específicas ou o melhor horário para contacto..."
+                    className="w-full px-4 py-3 rounded-xl bg-white border border-[#DCE0E6] text-sm text-[#0F1724] focus:outline-none focus:border-[#0F1724]"
+                  />
+                </div>
+
+                {/* Mandatory Data Consent Checkbox (Spec §3) */}
+                <label className="flex items-start gap-2.5 text-xs text-[#475569] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formConsent}
+                    onChange={(e) => setFormConsent(e.target.checked)}
+                    className="mt-0.5 accent-[#0F1724]"
+                  />
+                  <span>
+                    Autorizo o tratamento dos meus dados pessoais pela <strong>Finest Investment Partners</strong> para efeitos de contacto comercial e agendamento de visita, de acordo com a{' '}
+                    <button
+                      type="button"
+                      onClick={() => setIsPrivacyOpen(true)}
+                      className="text-[#0F1724] font-semibold underline cursor-pointer"
+                    >
+                      Política de Privacidade
+                    </button>
+                    . *
+                  </span>
+                </label>
+
+                {formError && (
+                  <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{formError}</span>
                   </div>
-                  <h4 className="text-xl font-bold text-white">Pedido Recebido com Sucesso!</h4>
-                  <p className="text-xs text-slate-300 max-w-sm mx-auto">
-                    Agradecemos o seu interesse, {formName}. O nosso consultor entrará em contacto pelo número {formPhone} para confirmar a sua visita.
-                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="btn-sheen w-full py-4 rounded-full bg-[#0F1724] hover:bg-[#1B2638] disabled:opacity-60 text-white text-xs font-bold uppercase tracking-widest shadow-md cursor-pointer flex items-center justify-center gap-2 transition-all"
+                >
+                  <Send className="w-4 h-4 text-[#C49A5C]" />
+                  <span>
+                    {isSubmitting ? 'A registar contacto...' : 'Confirmar Pedido / Agendar Visita'}
+                  </span>
+                </button>
+              </form>
+            ) : (
+              <div className="py-8 text-center space-y-4">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto">
+                  <CheckCircle2 className="w-7 h-7" />
+                </div>
+                <span className="inline-block px-3 py-1 rounded-full bg-[#0F1724] text-[#C49A5C] font-mono-spec text-xs font-bold">
+                  CÓDIGO: {submittedLead.passCode}
+                </span>
+                <h3 className="text-xl font-bold text-[#0F1724]">
+                  Contacto Registado com Sucesso!
+                </h3>
+                <p className="text-xs sm:text-sm text-[#5A6577] max-w-md mx-auto leading-relaxed">
+                  Obrigado, <strong>{submittedLead.fullName}</strong>. O seu pedido foi registado com origem{' '}
+                  <code className="font-mono-spec text-[#0F1724]">{submittedLead.utm.utm_source}</code>. A nossa equipa entrará em contacto pelo número{' '}
+                  <strong>{submittedLead.phone}</strong>.
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <button
                     type="button"
-                    onClick={() => setFormSubmitted(false)}
-                    className="text-xs text-[#00D2FF] underline mt-2"
+                    onClick={() => {
+                      setSubmittedLead(null);
+                      setFormMessage('');
+                    }}
+                    className="px-5 py-2.5 rounded-full border border-[#DCE0E6] bg-white text-xs font-bold text-[#0F1724] cursor-pointer"
                   >
-                    Enviar nova solicitação
+                    Enviar Novo Pedido
                   </button>
-                </div>
-              )}
-            </div>
-
-            {/* Right 5 Cols: Direct WhatsApp & Phone Contacts */}
-            <div className="lg:col-span-5 space-y-4">
-              <div className="p-6 rounded-3xl bg-white/5 border border-white/15 space-y-4">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#00D2FF] block">
-                  CONTATO DIRETO IMEDIATO
-                </span>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Fale diretamente pelo WhatsApp ou ligue para a nossa equipa de vendas:
-                </p>
-
-                <div className="space-y-2.5">
-                  {OFFICIAL_PHONES.map((phone, i) => (
-                    <a
-                      key={i}
-                      href={`https://wa.me/${phone.clean}?text=Ol%C3%A1!%20Tenho%20interesse%20no%20INARA%20Residencial%20Talatona%20e%20gostaria%20de%20informa%C3%A7%C3%B5es%20e%20agendar%20visita.`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="p-3.5 rounded-2xl bg-white/10 hover:bg-emerald-500/20 border border-white/15 hover:border-emerald-500/50 flex items-center justify-between text-white text-xs font-mono-spec transition-all group"
-                    >
-                      <div className="flex items-center gap-3">
-                        <MessageCircle className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
-                        <strong>{phone.display}</strong>
-                      </div>
-                      <span className="text-[10px] text-emerald-300 uppercase tracking-wider font-bold">
-                        WhatsApp →
-                      </span>
-                    </a>
-                  ))}
-                </div>
-
-                <div className="pt-3 border-t border-white/10 text-xs text-slate-300 space-y-1.5">
-                  <p>
-                    <strong>Email Oficial:</strong>{' '}
-                    <a href="mailto:vendas@inara-africa.com" className="text-[#00D2FF] underline">
-                      vendas@inara-africa.com
-                    </a>
-                  </p>
-                  <p>
-                    <strong>Stand de Vendas:</strong> Via A4A (Estrada do Rio Cambambe), Talhão 205/09 • Talatona, Luanda.
-                  </p>
+                  <a
+                    href={`https://wa.me/244931943828?text=Ol%C3%A1!%20Acabei%20de%20registar%20o%20pedido%20${submittedLead.passCode}%20no%20site%20do%20INARA%20Residencial%20Talatona.`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold inline-flex items-center gap-2"
+                  >
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Confirmar no WhatsApp</span>
+                  </a>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </section>
 
       {/* =====================================================================
-          9. FOOTER BANNER IDÊNTICO AOS FLYERS DA CAMPANHA
+          9. CONTACTOS COMERCIAIS (Atmospheric Dark Banner Matching Mockup Bottom)
       ===================================================================== */}
-      <div className="bg-gradient-to-r from-[#3B0764] via-[#0A256C] to-[#0052CC] text-white py-6 px-4 sm:px-8 border-t border-white/10">
-        <div className="max-w-[1380px] mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Phone block with icon in white rounded card */}
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="w-10 h-10 rounded-2xl bg-white text-[#0052CC] flex items-center justify-center shrink-0 shadow">
-              <Phone className="w-5 h-5 fill-current" />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">
-                CONTACTO
+      <section
+        id="contactos"
+        className="relative overflow-hidden bg-[#0F1724] text-white py-16 sm:py-20 px-4 sm:px-8 border-t border-white/10"
+      >
+        <img
+          src="/media/pool/pool-club-private.jpg"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-20"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0F1724]/95 via-[#0F1724]/85 to-[#0F1724]/80" />
+
+        <div className="relative z-10 max-w-[1160px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="flex items-center gap-4">
+            <img
+              src="/media/logo/inara-logomarca-oficial.jpg"
+              alt="INARA RESIDÊNCIAL TALATONA"
+              className="h-16 sm:h-20 w-auto rounded-xl border border-white/15 object-contain"
+            />
+            <div className="space-y-1.5 max-w-md">
+              <span className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-[#C49A5C] block">
+                ATENDIMENTO COMERCIAL DIRECTO
               </span>
-              <div className="font-mono-spec font-bold text-xs sm:text-sm tracking-wide">
-                <span>931 943 828</span>
-                <span className="mx-2 text-blue-300">•</span>
-                <span>923 436 077</span>
-                <span className="mx-2 text-blue-300">•</span>
-                <span>931 893 859</span>
+              <h3 className="text-xl sm:text-2xl font-bold text-white">
+                Fale com a Nossa Equipa em Talatona
+              </h3>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300 font-mono-spec pt-1">
+                {OFFICIAL_PHONES.map((p) => (
+                  <a key={p.clean} href={`tel:${p.clean}`} className="hover:text-[#C49A5C] flex items-center gap-1">
+                    <Phone className="w-3 h-3 text-[#C49A5C]" />
+                    <span>{p.display}</span>
+                  </a>
+                ))}
+                <a href="mailto:vendas@inara-africa.com" className="hover:text-[#C49A5C] flex items-center gap-1">
+                  <Mail className="w-3 h-3 text-[#C49A5C]" />
+                  <span>vendas@inara-africa.com</span>
+                </a>
               </div>
             </div>
           </div>
 
-          {/* Email block with icon in white rounded card */}
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="w-10 h-10 rounded-2xl bg-white text-[#0052CC] flex items-center justify-center shrink-0 shadow">
-              <Send className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">
-                Entre em Contacto
-              </span>
-              <a
-                href="mailto:vendas@inara-africa.com"
-                className="font-mono-spec font-bold text-xs sm:text-sm hover:text-[#00D2FF] transition-colors"
-              >
-                vendas@inara-africa.com
-              </a>
-            </div>
-          </div>
-
-          {/* Social block with icon in white rounded card */}
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <div className="w-10 h-10 rounded-2xl bg-white text-[#0052CC] flex items-center justify-center shrink-0 shadow">
-              <Sparkles className="w-5 h-5 text-[#0052CC]" />
-            </div>
-            <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-blue-200 block">
-                Redes Oficiais
-              </span>
-              <span className="font-bold text-xs sm:text-sm tracking-wide">
-                INARA RESIDENCIAL
-              </span>
-            </div>
-          </div>
+          <a
+            href="https://wa.me/244931943828?text=Ol%C3%A1!%20Gostaria%20de%20receber%20informa%C3%A7%C3%B5es%20sobre%20o%20INARA%20Residencial%20Talatona."
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackMarketingEvent('whatsapp_click', { placement: 'contact_banner' })}
+            className="btn-sheen px-6 py-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold uppercase tracking-wider inline-flex items-center gap-2.5 shadow-xl shrink-0 transition-all"
+          >
+            <MessageCircle className="w-4 h-4" />
+            <span>WhatsApp Business</span>
+          </a>
         </div>
-      </div>
+      </section>
 
       {/* =====================================================================
-          10. FOOTER INSTITUCIONAL & LEGAL
+          10. RODAPÉ INSTITUCIONAL & POLÍTICA DE PRIVACIDADE
       ===================================================================== */}
-      <footer className="bg-slate-950 text-white border-t border-slate-800 py-12 px-4 sm:px-8">
-        <div className="max-w-[1380px] mx-auto space-y-8">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-slate-800">
-            <div className="flex items-center gap-4">
-              <img
-                src="/media/logo/inara-logomarca-oficial.jpg"
-                alt="INARA RESIDÊNCIAL TALATONA"
-                className="h-16 sm:h-20 w-auto rounded-xl shadow-lg border border-slate-700/80 object-contain"
-              />
-              <div className="border-l border-slate-800 pl-4 hidden sm:block">
-                <span className="text-base font-black text-white block leading-tight tracking-wide">
-                  INARA RESIDENCIAL TALATONA
-                </span>
-                <span className="text-xs text-slate-400 block leading-tight mt-1">
-                  Promovido por <strong>Finest Investment Partners</strong> • Financiamento <strong>Standard Bank Angola</strong>
-                </span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-300">
-              <button
-                onClick={() => scrollToSection('hero')}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer"
-              >
-                Início
-              </button>
-              <button
-                onClick={() => scrollToSection('obra')}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer"
-              >
-                Obra
-              </button>
-              <button
-                onClick={() => scrollToSection('plantas')}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer"
-              >
-                Plantas
-              </button>
-              <button
-                onClick={() => scrollToSection('financiamento')}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer"
-              >
-                Standard Bank
-              </button>
-              <button
-                onClick={() => scrollToSection('localizacao')}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer"
-              >
-                Localização
-              </button>
-              <button
-                onClick={() => scrollToSection('campanha')}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer"
-              >
-                Campanha
-              </button>
-              <button
-                onClick={() => setIsBrochureOpen(true)}
-                className="hover:text-[#00D2FF] transition-colors cursor-pointer text-[#00D2FF]"
-              >
-                Brochura PDF
-              </button>
-            </div>
+      <footer className="bg-[#0B111B] text-slate-400 border-t border-white/10 py-8 px-4 sm:px-8 text-xs">
+        <div className="max-w-[1280px] mx-auto flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="text-slate-300 font-semibold">
+              © {new Date().getFullYear()} {PROJECT_INFO.officialName} — {PROJECT_INFO.developer}
+            </p>
+            <p className="text-[11px] text-slate-500">
+              {PROJECT_INFO.legalRegistration} • Imagens 3D meramente ilustrativas.
+            </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <p>
-              © {new Date().getFullYear()} Inara Residencial Talatona. Todos os direitos reservados. {PROJECT_INFO.legalRegistration}.
-            </p>
-            <div className="flex items-center gap-4 font-mono-spec">
-              <span>Instagram: @INARA RESIDENCIAL</span>
-              <span>Facebook: INARA RESIDENCIAL</span>
-            </div>
+          <div className="flex flex-wrap items-center gap-5 font-semibold text-slate-400">
+            <button
+              type="button"
+              onClick={() => setIsPrivacyOpen(true)}
+              className="hover:text-white cursor-pointer transition-colors"
+            >
+              Política de Privacidade
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsAdminOpen(true)}
+              className="hover:text-[#C49A5C] cursor-pointer transition-colors flex items-center gap-1"
+            >
+              <Lock className="w-3 h-3" />
+              <span>Painel Administrativo</span>
+            </button>
           </div>
         </div>
       </footer>
 
-      {/* =====================================================================
-          LIGHTBOX MODAL FOR CAMPAIGN ASSETS
-      ===================================================================== */}
-      {lightboxAsset && (
+      {/* Floating WhatsApp Business CTA */}
+      <a
+        href="https://wa.me/244931943828?text=Ol%C3%A1!%20Estou%20no%20site%20do%20INARA%20Residencial%20Talatona%20e%20gostaria%20de%20atendimento."
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={() => trackMarketingEvent('whatsapp_click', { placement: 'floating_cta' })}
+        title="Atendimento via WhatsApp Business"
+        className="fixed bottom-5 right-5 z-40 px-4 py-3 rounded-full bg-[#0F1724] hover:bg-emerald-700 text-white border border-[#C49A5C]/40 shadow-2xl flex items-center gap-2 text-xs font-bold transition-all hover:scale-105"
+      >
+        <MessageCircle className="w-4 h-4 text-emerald-400" />
+        <span className="hidden sm:inline">WhatsApp</span>
+      </a>
+
+      {/* Lightbox Modal for Gallery */}
+      {lightboxItem && (
         <div
-          onClick={() => setLightboxAsset(null)}
-          className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn cursor-pointer"
+          onClick={() => setLightboxItem(null)}
+          className="fixed inset-0 z-50 bg-[#0F1724]/90 backdrop-blur-md flex items-center justify-center p-4 animate-fadeIn cursor-pointer"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative max-w-4xl max-h-[92vh] w-full bg-slate-900 rounded-3xl overflow-hidden border border-slate-700 shadow-2xl flex flex-col"
+            className="max-w-4xl w-full bg-[#0F1724] rounded-2xl overflow-hidden border border-white/15 shadow-2xl"
           >
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-950 border-b border-slate-800 text-white">
+            <div className="px-5 py-3.5 flex items-center justify-between border-b border-white/10 text-white">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#00D2FF] block">
-                  {lightboxAsset.categoryLabel} • {lightboxAsset.badge}
+                <span className="text-[10px] uppercase tracking-widest text-[#C49A5C] font-bold block">
+                  {lightboxItem.disclosureLabel}
                 </span>
-                <h4 className="text-base font-bold">{lightboxAsset.title}</h4>
+                <h4 className="text-sm font-bold">{lightboxItem.title}</h4>
               </div>
               <button
-                onClick={() => setLightboxAsset(null)}
-                className="p-2 rounded-full hover:bg-white/10 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                type="button"
+                onClick={() => setLightboxItem(null)}
+                className="p-2 rounded-full hover:bg-white/10 text-white cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-
-            <div className="flex-1 overflow-auto p-4 flex items-center justify-center bg-black/50">
-              <img
-                src={lightboxAsset.src}
-                alt={lightboxAsset.title}
-                className="max-h-[75vh] w-auto object-contain rounded-xl shadow-2xl"
-              />
-            </div>
-
-            <div className="px-6 py-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
-              <span>{lightboxAsset.subtitle}</span>
-              <a
-                href={lightboxAsset.src}
-                download
-                className="px-4 py-2 rounded-full bg-[#0052CC] hover:bg-[#004085] text-white font-bold transition-colors"
-              >
-                Descarregar Original
-              </a>
+            <div className="p-4 bg-black/50 flex items-center justify-center">
+              {lightboxItem.type === 'video' ? (
+                <video controls autoPlay className="max-h-[75vh] w-auto rounded-lg">
+                  <source src={lightboxItem.src} type="video/mp4" />
+                </video>
+              ) : (
+                <img
+                  src={lightboxItem.src}
+                  alt={lightboxItem.title}
+                  className="max-h-[75vh] w-auto object-contain rounded-lg"
+                />
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* Brochure Dossier Modal */}
-      <BrochureModal
-        isOpen={isBrochureOpen}
-        onClose={() => setIsBrochureOpen(false)}
-        currency={currency}
-        cityLabel={customCity}
+      {/* E-commerce Cart & Checkout Drawer */}
+      <CartCheckoutDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        items={cartItems}
+        onUpdateQty={handleUpdateCartQty}
+        onRemoveItem={handleRemoveCartItem}
+        onCompleteOrder={handleCompleteOrder}
       />
 
-      {/* Strategic Advisor Modal */}
-      <StrategyAdvisorModal
-        isOpen={isStrategyOpen}
-        onClose={() => setIsStrategyOpen(false)}
-        currency={currency}
-        onChangeCurrency={setCurrency}
-        customCity={customCity}
-        onChangeCustomCity={setCustomCity}
+      {/* Protected Admin Dashboard (Spec §5) */}
+      <VisitControlDashboard
+        isOpen={isAdminOpen}
+        onClose={() => setIsAdminOpen(false)}
+        pageVisits={pageVisits}
+        currentSessionDuration={currentSessionDuration}
+        leads={leads}
+        orders={orders}
+        onClearPageVisits={() => setPageVisits(clearPageVisits())}
+        onUpdateLeadStatus={(id: string, status: LeadStatus) =>
+          setLeads(updateLeadStatus(id, status))
+        }
+        onDeleteLead={(id: string) => setLeads(deleteLeadRecord(id))}
+        onUpdateOrderStatus={(id, status) =>
+          setOrders(updateEcommerceOrderStatus(id, status))
+        }
+      />
+
+      {/* Privacy Policy Modal (Spec §2.10) */}
+      <PrivacyPolicyModal
+        isOpen={isPrivacyOpen}
+        onClose={() => setIsPrivacyOpen(false)}
       />
     </div>
   );

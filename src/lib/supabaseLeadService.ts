@@ -1,0 +1,344 @@
+// ==============================================================================
+// INARA RESIDENCIAL TALATONA — Integrações (Supabase, UTM, GA4, Meta Pixel, CRM)
+// ==============================================================================
+
+export interface UTMParams {
+  utm_source: string;
+  utm_medium: string;
+  utm_campaign: string;
+  utm_term: string;
+  utm_content: string;
+  referrer: string;
+  landing_url: string;
+}
+
+export type LeadStatus =
+  | 'novo'
+  | 'contactado'
+  | 'visita_agendada'
+  | 'proposta'
+  | 'convertido'
+  | 'arquivado';
+
+export interface LeadRecord {
+  id: string;
+  passCode: string;
+  fullName: string;
+  phone: string;
+  email: string;
+  interest: string;
+  preferredDate?: string;
+  timeSlot?: string;
+  message: string;
+  consentAccepted: boolean;
+  isVisitRequest: boolean;
+  status: LeadStatus;
+  createdAt: string;
+  utm: UTMParams;
+  syncStatus: 'supabase_ok' | 'local_queue';
+}
+
+const LEADS_STORAGE_KEY = 'inara_crm_leads_v2';
+const DUPLICATE_GUARD_KEY = 'inara_last_submission_hash';
+
+declare global {
+  interface Window {
+    gtag?: (...args: unknown[]) => void;
+    fbq?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
+  }
+}
+
+export function captureUTMParams(): UTMParams {
+  if (typeof window === 'undefined') {
+    return {
+      utm_source: 'direto',
+      utm_medium: 'organico',
+      utm_campaign: 'institucional',
+      utm_term: '',
+      utm_content: '',
+      referrer: 'Acesso Direto',
+      landing_url: '',
+    };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const rawReferrer = document.referrer;
+  let refHost = 'Acesso Direto';
+  try {
+    if (rawReferrer) refHost = new URL(rawReferrer).hostname;
+  } catch {
+    refHost = rawReferrer || 'Acesso Direto';
+  }
+
+  return {
+    utm_source: params.get('utm_source') || (rawReferrer ? refHost : 'direto'),
+    utm_medium: params.get('utm_medium') || (rawReferrer ? 'referral' : 'organico'),
+    utm_campaign: params.get('utm_campaign') || 'lancamento_talatona',
+    utm_term: params.get('utm_term') || '',
+    utm_content: params.get('utm_content') || '',
+    referrer: refHost,
+    landing_url: window.location.href,
+  };
+}
+
+// Track custom events to Google Analytics 4 & Meta Pixel safely
+export function trackMarketingEvent(
+  eventName: string,
+  params?: Record<string, string | number | boolean>
+): void {
+  try {
+    if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
+      window.gtag('event', eventName, params || {});
+    }
+    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      const fbEventMap: Record<string, string> = {
+        generate_lead: 'Lead',
+        schedule_visit: 'Schedule',
+        add_to_cart: 'AddToCart',
+        begin_checkout: 'InitiateCheckout',
+        purchase_request: 'Purchase',
+        whatsapp_click: 'Contact',
+      };
+      const fbName = fbEventMap[eventName] || 'CustomEvent';
+      window.fbq('track', fbName, params || {});
+    }
+  } catch {
+    // Non-blocking analytics
+  }
+}
+
+export function initAnalyticsScripts(): void {
+  if (typeof window === 'undefined') return;
+  const gaId = import.meta.env.VITE_GA4_MEASUREMENT_ID as string | undefined;
+  const pixelId = import.meta.env.VITE_META_PIXEL_ID as string | undefined;
+
+  if (gaId && !document.getElementById('inara-ga4-script')) {
+    const script = document.createElement('script');
+    script.id = 'inara-ga4-script';
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`;
+    document.head.appendChild(script);
+
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function gtag(...args: unknown[]) {
+      window.dataLayer?.push(args);
+    };
+    window.gtag('js', new Date());
+    window.gtag('config', gaId);
+  }
+
+  if (pixelId && !document.getElementById('inara-meta-pixel')) {
+    const script = document.createElement('script');
+    script.id = 'inara-meta-pixel';
+    script.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${pixelId.replace(/[^0-9]/g, '')}');fbq('track','PageView');`;
+    document.head.appendChild(script);
+  }
+}
+
+export function getLeads(): LeadRecord[] {
+  try {
+    const raw = localStorage.getItem(LEADS_STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as LeadRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveLeads(leads: LeadRecord[]): void {
+  try {
+    localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
+
+export function isDuplicateSubmission(email: string, phone: string, interest: string): boolean {
+  try {
+    const signature = `${email.trim().toLowerCase()}|${phone.replace(/\D/g, '')}|${interest}`;
+    const raw = sessionStorage.getItem(DUPLICATE_GUARD_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw) as { signature: string; ts: number };
+    // Block accidental identical submissions within 2 minutes
+    return parsed.signature === signature && Date.now() - parsed.ts < 120000;
+  } catch {
+    return false;
+  }
+}
+
+function recordSubmissionHash(email: string, phone: string, interest: string): void {
+  try {
+    const signature = `${email.trim().toLowerCase()}|${phone.replace(/\D/g, '')}|${interest}`;
+    sessionStorage.setItem(
+      DUPLICATE_GUARD_KEY,
+      JSON.stringify({ signature, ts: Date.now() })
+    );
+  } catch {
+    // Ignore
+  }
+}
+
+export async function submitLeadToSupabaseAndCRM(input: {
+  fullName: string;
+  phone: string;
+  email: string;
+  interest: string;
+  preferredDate?: string;
+  timeSlot?: string;
+  message: string;
+  consentAccepted: boolean;
+  isVisitRequest: boolean;
+}): Promise<{ lead: LeadRecord; allLeads: LeadRecord[] }> {
+  const utm = captureUTMParams();
+  const randomNum = Math.floor(1000 + Math.random() * 9000);
+  const createdAt = new Date().toISOString();
+
+  let syncStatus: 'supabase_ok' | 'local_queue' = 'local_queue';
+
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  const crmWebhook = import.meta.env.VITE_CRM_WEBHOOK_URL as string | undefined;
+
+  const dbPayload = {
+    full_name: input.fullName.trim(),
+    phone: input.phone.trim(),
+    email: input.email.trim().toLowerCase(),
+    interest: input.interest,
+    preferred_date: input.preferredDate || null,
+    time_slot: input.timeSlot || null,
+    message: input.message.trim(),
+    consent_accepted: input.consentAccepted,
+    is_visit_request: input.isVisitRequest,
+    utm_source: utm.utm_source,
+    utm_medium: utm.utm_medium,
+    utm_campaign: utm.utm_campaign,
+    utm_term: utm.utm_term,
+    utm_content: utm.utm_content,
+    referrer: utm.referrer,
+    created_at: createdAt,
+  };
+
+  // 1. Supabase REST API Insert (protected by RLS policies on table `inara_leads`)
+  if (supabaseUrl && supabaseAnonKey) {
+    try {
+      const response = await fetch(`${supabaseUrl.replace(/\/$/, '')}/rest/v1/inara_leads`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          apikey: supabaseAnonKey,
+          Authorization: `Bearer ${supabaseAnonKey}`,
+          Prefer: 'return=minimal',
+        },
+        body: JSON.stringify(dbPayload),
+      });
+      if (response.ok) {
+        syncStatus = 'supabase_ok';
+      }
+    } catch {
+      // Gracefully falls back to local queue so no lead is ever lost
+    }
+  }
+
+  // 2. Optional CRM Commercial Webhook
+  if (crmWebhook) {
+    try {
+      await fetch(crmWebhook, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dbPayload),
+      });
+    } catch {
+      // Non-blocking CRM forward
+    }
+  }
+
+  const lead: LeadRecord = {
+    id: `lead-${Date.now()}`,
+    passCode: input.isVisitRequest ? `INARA-VIS-${randomNum}` : `INARA-LED-${randomNum}`,
+    fullName: input.fullName.trim(),
+    phone: input.phone.trim(),
+    email: input.email.trim().toLowerCase(),
+    interest: input.interest,
+    preferredDate: input.preferredDate,
+    timeSlot: input.timeSlot,
+    message: input.message.trim(),
+    consentAccepted: input.consentAccepted,
+    isVisitRequest: input.isVisitRequest,
+    status: input.isVisitRequest ? 'visita_agendada' : 'novo',
+    createdAt,
+    utm,
+    syncStatus,
+  };
+
+  recordSubmissionHash(input.email, input.phone, input.interest);
+  const existing = getLeads();
+  const allLeads = [lead, ...existing];
+  saveLeads(allLeads);
+
+  trackMarketingEvent(input.isVisitRequest ? 'schedule_visit' : 'generate_lead', {
+    interest: input.interest,
+    utm_source: utm.utm_source,
+    utm_campaign: utm.utm_campaign,
+  });
+
+  return { lead, allLeads };
+}
+
+export function updateLeadStatus(id: string, status: LeadStatus): LeadRecord[] {
+  const updated = getLeads().map((l) => (l.id === id ? { ...l, status } : l));
+  saveLeads(updated);
+  return updated;
+}
+
+export function deleteLeadRecord(id: string): LeadRecord[] {
+  const updated = getLeads().filter((l) => l.id !== id);
+  saveLeads(updated);
+  return updated;
+}
+
+export function exportLeadsToCSV(leads: LeadRecord[]): void {
+  const headers = [
+    'Código',
+    'Data/Hora',
+    'Nome Completo',
+    'Telefone',
+    'E-mail',
+    'Interesse',
+    'Pedido de Visita',
+    'Data Visita',
+    'Estado',
+    'Origem (UTM Source)',
+    'Campanha (UTM Campaign)',
+    'Sincronização',
+    'Mensagem',
+  ];
+  const rows = leads.map((l) => [
+    l.passCode,
+    new Date(l.createdAt).toLocaleString('pt-PT'),
+    l.fullName,
+    l.phone,
+    l.email,
+    l.interest,
+    l.isVisitRequest ? 'Sim' : 'Não',
+    l.preferredDate || '-',
+    l.status,
+    l.utm.utm_source,
+    l.utm.utm_campaign,
+    l.syncStatus === 'supabase_ok' ? 'Supabase' : 'Fila Local',
+    l.message,
+  ]);
+  const csvContent =
+    'data:text/csv;charset=utf-8,' +
+    [headers, ...rows]
+      .map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))
+      .join('\n');
+  const link = document.createElement('a');
+  link.setAttribute('href', encodeURI(csvContent));
+  link.setAttribute(
+    'download',
+    `leads-inara-talatona-${new Date().toISOString().slice(0, 10)}.csv`
+  );
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
