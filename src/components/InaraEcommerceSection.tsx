@@ -52,9 +52,9 @@ export const InaraEcommerceSection: React.FC<InaraEcommerceSectionProps> = ({
     <section
       id="ecommerce"
       data-reveal
-      className="reveal-section py-20 sm:py-28 bg-[#F8F8F6] border-y border-[#E8E7E2]"
+      className="reveal-section py-12 sm:py-16 bg-[#F8F8F6] border-y border-[#E8E7E2]"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-10">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 space-y-7">
         {/* Minimalist Header matching the attached design */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2 max-w-2xl">

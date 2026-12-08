@@ -17,14 +17,14 @@ export const ArchitecturalFloorplanSVG: React.FC<ArchitecturalFloorplanSVGProps>
       {/* Top Blueprint Header Stamp */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-2 border-b border-slate-200 text-xs font-mono-spec text-slate-500">
         <div className="flex items-center gap-3">
-          <span className="px-2.5 py-0.5 bg-[#0052CC] text-white font-bold tracking-wider rounded-full">
+          <span className="px-2.5 py-0.5 bg-[#0F1724] text-[#C49A5C] font-bold tracking-wider rounded-full">
             PRANCHA ARQ-{typology.code.replace(/\s+/g, '-')}
           </span>
           <span>ESCALA S/E • COTAS EM METROS</span>
         </div>
         <div className="flex items-center gap-4">
-          <span className="flex items-center gap-1.5 text-[#0052CC] font-bold">
-            <span className="w-2 h-2 rounded-full bg-[#0052CC] inline-block" />
+          <span className="flex items-center gap-1.5 text-[#0F1724] font-bold">
+            <span className="w-2 h-2 rounded-full bg-[#C49A5C] inline-block" />
             SOL: {typology.solarOrientation.toUpperCase()}
           </span>
           <span className="hidden sm:inline">CLIQUE NAS DIVISÕES PARA INSPECIONAR</span>
@@ -41,8 +41,8 @@ export const ArchitecturalFloorplanSVG: React.FC<ArchitecturalFloorplanSVGProps>
         >
           <defs>
             <pattern id="woodDeck" width="8" height="8" patternUnits="userSpaceOnUse">
-              <line x1="0" y1="0" x2="8" y2="0" stroke="#0052CC" strokeWidth="0.6" strokeOpacity="0.3" />
-              <line x1="0" y1="4" x2="8" y2="4" stroke="#0052CC" strokeWidth="0.6" strokeOpacity="0.3" />
+              <line x1="0" y1="0" x2="8" y2="0" stroke="#C49A5C" strokeWidth="0.6" strokeOpacity="0.35" />
+              <line x1="0" y1="4" x2="8" y2="4" stroke="#C49A5C" strokeWidth="0.6" strokeOpacity="0.35" />
             </pattern>
             <pattern id="tileGrid" width="12" height="12" patternUnits="userSpaceOnUse">
               <path

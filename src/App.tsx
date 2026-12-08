@@ -160,6 +160,24 @@ const GALLERY_ITEMS: GalleryItem[] = [
     disclosureLabel: 'Imagem 3D Ilustrativa',
   },
   {
+    id: 'g-cozinha',
+    title: 'Cozinha Gourmet com Ilha Central',
+    subtitle: 'Bancada em pedra clara, eletrodomésticos encastrados e iluminação linear.',
+    src: '/media/living/living-natural-light.jpg',
+    type: 'image',
+    category: '3d',
+    disclosureLabel: 'Imagem 3D Ilustrativa',
+  },
+  {
+    id: 'g-escritorio',
+    title: 'Escritório Privativo & Espaço Home Office',
+    subtitle: 'Ambiente funcional com luz natural e marcenaria sob medida.',
+    src: '/media/interiors/interior-4.jpg',
+    type: 'image',
+    category: '3d',
+    disclosureLabel: 'Imagem 3D Ilustrativa',
+  },
+  {
     id: 'g-video-layout',
     title: 'Animação 3D — Distribuição da Moradia T4',
     subtitle: 'Visualização audiovisual da arquitetura interior e exterior em 2 pisos.',
@@ -270,7 +288,7 @@ export default function App() {
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.01, rootMargin: '0px 0px -20px 0px' }
     );
 
     revealTargets.forEach((el) => revealObserver.observe(el));
@@ -533,37 +551,58 @@ export default function App() {
               <button onClick={() => scrollToSection('ecommerce')} className="text-left py-1.5 text-[#9B773E]">Reservas &amp; Serviços</button>
               <button onClick={() => scrollToSection('localizacao')} className="text-left py-1.5">Localização</button>
             </div>
-            <div className="pt-3 border-t border-[#E8E7E2] grid grid-cols-2 gap-2">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setIsCartOpen(true);
-                }}
-                className="py-2.5 rounded-xl border border-[#E8E7E2] text-xs font-bold text-[#0F1724]"
-              >
-                Pedido ({totalCartItems})
-              </button>
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  setIsAdminOpen(true);
-                }}
-                className="py-2.5 rounded-xl border border-[#E8E7E2] text-xs font-bold text-[#5A6577]"
-              >
-                Painel Admin
-              </button>
+            <div className="pt-3 border-t border-[#E8E7E2] space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsCartOpen(true);
+                  }}
+                  className="py-2.5 rounded-xl border border-[#E8E7E2] text-xs font-bold text-[#0F1724]"
+                >
+                  Pedido ({totalCartItems})
+                </button>
+                <button
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    setIsAdminOpen(true);
+                  }}
+                  className="py-2.5 rounded-xl border border-[#E8E7E2] text-xs font-bold text-[#5A6577]"
+                >
+                  Painel Admin
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => scrollToSection('agendar')}
+                  className="py-2.5 rounded-xl bg-[#0F1724] text-white text-xs font-bold"
+                >
+                  Agendar Visita
+                </button>
+                <a
+                  href="https://wa.me/244931943828?text=Ol%C3%A1!%20Gostaria%20de%20informa%C3%A7%C3%B5es%20sobre%20o%20INARA%20Residencial%20Talatona."
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    trackMarketingEvent('whatsapp_click', { placement: 'mobile_menu' });
+                  }}
+                  className="py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold text-center"
+                >
+                  WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         )}
       </header>
 
       {/* =====================================================================
-          1. HERO SECTION (Full-Bleed Minimalist Dark-Tinted Architectural Aerial View)
+          1. HERO SECTION (Balanced Height — Zero Vertical Void)
       ===================================================================== */}
       <section
         id="hero"
-        data-reveal
-        className="relative min-h-[90vh] lg:min-h-[95vh] flex items-end overflow-hidden bg-[#0F1724] pt-20"
+        className="relative min-h-[560px] sm:min-h-[620px] lg:h-[76vh] lg:max-h-[740px] flex items-end overflow-hidden bg-[#0F1724] pt-20"
       >
         {/* Background Slideshow with Subtle Ken Burns */}
         <div className="absolute inset-0 z-0">
@@ -598,8 +637,8 @@ export default function App() {
         </div>
 
         {/* Hero Copy */}
-        <div className="relative z-20 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-16 sm:py-24">
-          <div className="max-w-2xl space-y-5 text-white">
+        <div className="relative z-20 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-10 sm:py-14">
+          <div className="max-w-2xl space-y-4 text-white">
             <div className="hero-rise inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-[#C49A5C]/40 text-[#DFC08A] text-[10.5px] font-bold uppercase tracking-[0.22em]">
               <MapPin className="w-3.5 h-3.5 text-[#C49A5C]" />
               <span>Via A4A · Talatona, Luanda</span>
@@ -633,25 +672,24 @@ export default function App() {
                 <span>Reservas &amp; Serviços</span>
               </button>
             </div>
+            {/* Minimal Slide Switcher — Flows cleanly on mobile, anchored right on desktop */}
+            <div className="pt-3 sm:pt-0 sm:absolute sm:bottom-6 sm:right-8 z-20 flex flex-wrap items-center gap-1.5 bg-[#0F1724]/70 backdrop-blur-md p-1 rounded-full border border-white/15 w-fit">
+              {HERO_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActiveSlideIdx(idx)}
+                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                    idx === activeSlideIdx
+                      ? 'bg-white text-[#0F1724]'
+                      : 'text-white/75 hover:text-white'
+                  }`}
+                >
+                  {slide.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {/* Minimal Slide Switcher */}
-        <div className="absolute bottom-5 right-4 sm:right-8 z-20 flex items-center gap-1.5 bg-[#0F1724]/70 backdrop-blur-md p-1 rounded-full border border-white/15">
-          {HERO_SLIDES.map((slide, idx) => (
-            <button
-              key={slide.id}
-              type="button"
-              onClick={() => setActiveSlideIdx(idx)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                idx === activeSlideIdx
-                  ? 'bg-white text-[#0F1724]'
-                  : 'text-white/70 hover:text-white'
-              }`}
-            >
-              {slide.label}
-            </button>
-          ))}
         </div>
       </section>
 
@@ -661,9 +699,9 @@ export default function App() {
       <section
         id="institucional"
         data-reveal
-        className="reveal-section py-20 sm:py-24 bg-[#F8F8F6] px-4 sm:px-8"
+        className="reveal-section py-12 sm:py-16 bg-[#F8F8F6] px-4 sm:px-8"
       >
-        <div className="max-w-[1160px] mx-auto space-y-12">
+        <div className="max-w-[1160px] mx-auto space-y-8">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
               RESIDENCIAL INARA TALATONA
@@ -722,9 +760,9 @@ export default function App() {
       <section
         id="diferenciais"
         data-reveal
-        className="reveal-section py-20 sm:py-28 bg-white border-y border-[#E8E7E2] px-4 sm:px-8"
+        className="reveal-section py-12 sm:py-16 bg-white border-y border-[#E8E7E2] px-4 sm:px-8"
       >
-        <div className="max-w-[1160px] mx-auto space-y-12">
+        <div className="max-w-[1160px] mx-auto space-y-8">
           {/* Split Header matching the mockup */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div className="lg:col-span-5 space-y-3">
@@ -780,29 +818,48 @@ export default function App() {
           <div className="relative grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {[
               {
+                id: 'dif-masterplan',
                 src: '/media/cover/inara-masterplan-day.jpg',
                 caption: 'Implantação Geral — 30 Moradias T4',
                 badge: 'Perspetiva 3D Ilustrativa',
+                subtitle: 'Vista aérea das 30 moradias T4 Duplex e clube social no Lote 31 na Via A4A.',
               },
               {
+                id: 'dif-obra',
                 src: '/media/campaign/Inara Residencial 01.png',
                 caption: 'Obras Reais em Andamento — Talatona',
                 badge: 'Fotografia Real da Obra',
+                subtitle: 'Acompanhamento real das fundações e alvenarias no terreno de 10.000 m².',
               },
               {
+                id: 'dif-living',
                 src: '/media/interiors/interior-1.jpg',
                 caption: 'Living Integrado & Cozinha Gourmet',
                 badge: 'Imagem 3D Ilustrativa',
+                subtitle: 'Sala de estar integrada à cozinha gourmet com acabamentos contemporâneos.',
               },
               {
+                id: 'dif-pool',
                 src: '/media/pool/pool-club-private.jpg',
                 caption: 'Espaço Exterior & Piscina Privativa',
                 badge: 'Imagem 3D Ilustrativa',
+                subtitle: 'Área de lazer exterior privativa com piscina e solário em cada lote.',
               },
             ].map((item) => (
               <div
-                key={item.caption}
-                className="group relative h-60 sm:h-72 rounded-2xl overflow-hidden bg-[#0F1724] border border-[#E8E7E2]"
+                key={item.id}
+                onClick={() =>
+                  setLightboxItem({
+                    id: item.id,
+                    title: item.caption,
+                    subtitle: item.subtitle,
+                    src: item.src,
+                    type: 'image',
+                    category: '3d',
+                    disclosureLabel: item.badge,
+                  })
+                }
+                className="group cursor-pointer relative h-56 sm:h-68 rounded-2xl overflow-hidden bg-[#0F1724] border border-[#E8E7E2]"
               >
                 <img
                   src={item.src}
@@ -840,9 +897,9 @@ export default function App() {
       <section
         id="galeria"
         data-reveal
-        className="reveal-section py-20 sm:py-24 bg-[#F8F8F6] px-4 sm:px-8"
+        className="reveal-section py-12 sm:py-16 bg-[#F8F8F6] px-4 sm:px-8"
       >
-        <div className="max-w-[1280px] mx-auto space-y-10">
+        <div className="max-w-[1280px] mx-auto space-y-7">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E8E7E2] pb-6">
             <div className="space-y-1.5">
               <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
@@ -928,9 +985,9 @@ export default function App() {
       <section
         id="plantas"
         data-reveal
-        className="reveal-section py-20 sm:py-24 bg-white border-y border-[#E8E7E2] px-4 sm:px-8"
+        className="reveal-section py-12 sm:py-16 bg-white border-y border-[#E8E7E2] px-4 sm:px-8"
       >
-        <div className="max-w-[1280px] mx-auto space-y-10">
+        <div className="max-w-[1280px] mx-auto space-y-7">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E8E7E2] pb-6">
             <div className="space-y-1.5">
               <span className="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
@@ -1029,17 +1086,10 @@ export default function App() {
       </section>
 
       {/* =====================================================================
-          6. INFRA-ESTRUTURAS CONFIRMADAS + E-COMMERCE INTEGRADO (Exact 3x2 Grid)
+          6. INFRA-ESTRUTURAS & COMODIDADES CONFIRMADAS
       ===================================================================== */}
-      <InaraEcommerceSection
-        cartItems={cartItems}
-        onAddToCart={handleAddToCart}
-        onOpenCart={() => setIsCartOpen(true)}
-      />
-
-      {/* Confirmed Infrastructures & Standard Bank Strip */}
-      <section className="py-16 bg-white border-b border-[#E8E7E2] px-4 sm:px-8">
-        <div className="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-5">
+      <section className="py-10 sm:py-12 bg-white border-b border-[#E8E7E2] px-4 sm:px-8">
+        <div className="max-w-[1280px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             {
               icon: ShieldCheck,
@@ -1078,12 +1128,21 @@ export default function App() {
       </section>
 
       {/* =====================================================================
+          6.5 E-COMMERCE INTEGRADO — RESERVAS & SERVIÇOS INARA
+      ===================================================================== */}
+      <InaraEcommerceSection
+        cartItems={cartItems}
+        onAddToCart={handleAddToCart}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
+
+      {/* =====================================================================
           7. LOCALIZAÇÃO & MAPA GOOGLE MAPS (Spec §2.7 & §4)
       ===================================================================== */}
       <section
         id="localizacao"
         data-reveal
-        className="reveal-section py-20 sm:py-24 bg-[#F8F8F6] px-4 sm:px-8"
+        className="reveal-section py-12 sm:py-16 bg-white px-4 sm:px-8"
       >
         <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div className="lg:col-span-5 space-y-5">
@@ -1136,9 +1195,9 @@ export default function App() {
       <section
         id="agendar"
         data-reveal
-        className="reveal-section py-20 sm:py-24 bg-white border-t border-[#E8E7E2] px-4 sm:px-8"
+        className="reveal-section py-12 sm:py-16 bg-[#F8F8F6] border-t border-[#E8E7E2] px-4 sm:px-8"
       >
-        <div className="max-w-[920px] mx-auto space-y-10">
+        <div className="max-w-[920px] mx-auto space-y-7">
           <div className="text-center space-y-2.5 max-w-xl mx-auto">
             <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#9B773E]">
               AGENDAMENTO &amp; ATENDIMENTO COMERCIAL
@@ -1366,7 +1425,7 @@ export default function App() {
       ===================================================================== */}
       <section
         id="contactos"
-        className="relative overflow-hidden bg-[#0F1724] text-white py-16 sm:py-20 px-4 sm:px-8 border-t border-white/10"
+        className="relative overflow-hidden bg-[#0F1724] text-white py-12 sm:py-14 px-4 sm:px-8 border-t border-white/10"
       >
         <img
           src="/media/pool/pool-club-private.jpg"
@@ -1392,7 +1451,7 @@ export default function App() {
               </h3>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300 font-mono-spec pt-1">
                 {OFFICIAL_PHONES.map((p) => (
-                  <a key={p.clean} href={`tel:${p.clean}`} className="hover:text-[#C49A5C] flex items-center gap-1">
+                  <a key={p.clean} href={`tel:+${p.clean}`} className="hover:text-[#C49A5C] flex items-center gap-1">
                     <Phone className="w-3 h-3 text-[#C49A5C]" />
                     <span>{p.display}</span>
                   </a>
