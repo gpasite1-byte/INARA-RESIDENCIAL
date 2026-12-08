@@ -82,10 +82,13 @@ export function captureUTMParams(): UTMParams {
   };
 }
 
+const firedLeadEventIds = new Set<string>();
+
 // Track custom events to Google Analytics 4 & Meta Pixel safely
 export function trackMarketingEvent(
   eventName: string,
-  params?: Record<string, string | number | boolean>
+  params?: Record<string, string | number | boolean>,
+  eventId?: string
 ): void {
   try {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
@@ -94,13 +97,22 @@ export function trackMarketingEvent(
     if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
       const fbEventMap: Record<string, string> = {
         generate_lead: 'Lead',
-        schedule_visit: 'Schedule',
+        schedule_visit: 'Lead',
         add_to_cart: 'AddToCart',
         begin_checkout: 'InitiateCheckout',
         purchase_request: 'Purchase',
         whatsapp_click: 'Contact',
       };
       const fbName = fbEventMap[eventName] || 'CustomEvent';
+
+      // Prevent duplicate Meta Pixel Lead events for the same registration
+      if (fbName === 'Lead' && eventId) {
+        if (firedLeadEventIds.has(eventId)) return;
+        firedLeadEventIds.add(eventId);
+        window.fbq('track', 'Lead', params || {}, { eventID: eventId });
+        return;
+      }
+
       window.fbq('track', fbName, params || {});
     }
   } catch {
@@ -145,11 +157,12 @@ export function getLeads(): LeadRecord[] {
   }
 }
 
-function saveLeads(leads: LeadRecord[]): void {
+function saveLeads(leads: LeadRecord[]): boolean {
   try {
     localStorage.setItem(LEADS_STORAGE_KEY, JSON.stringify(leads));
+    return true;
   } catch {
-    // Ignore storage quota issues
+    return false;
   }
 }
 
@@ -302,13 +315,26 @@ export async function submitLeadToSupabaseAndCRM(input: {
 
   recordSubmissionHash(input.email, input.phone, input.interest);
   const allLeads = [lead, ...existing];
-  saveLeads(allLeads);
+  const savedLocally = saveLeads(allLeads);
 
-  trackMarketingEvent(input.isVisitRequest ? 'schedule_visit' : 'generate_lead', {
-    interest: input.interest,
-    utm_source: utm.utm_source,
-    utm_campaign: utm.utm_campaign,
-  });
+  // Fire standard Meta Pixel 'Lead' event ONLY after confirmed database registration
+  const supabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+  const dbRegistrationSucceeded = supabaseConfigured
+    ? syncStatus === 'supabase_ok'
+    : savedLocally;
+
+  if (dbRegistrationSucceeded) {
+    trackMarketingEvent(
+      'generate_lead',
+      {
+        content_name: input.interest,
+        content_category: 'INARA Residencial Talatona',
+        utm_source: utm.utm_source,
+        utm_campaign: utm.utm_campaign,
+      },
+      passCode
+    );
+  }
 
   return { lead, allLeads };
 }
