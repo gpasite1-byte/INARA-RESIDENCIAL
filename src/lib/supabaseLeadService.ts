@@ -178,6 +178,34 @@ function recordSubmissionHash(email: string, phone: string, interest: string): v
   }
 }
 
+function generateUniquePassCode(
+  isVisitRequest: boolean,
+  existingLeads: LeadRecord[]
+): string {
+  const prefix = isVisitRequest ? 'INARA-VIS' : 'INARA-LED';
+  const used = new Set(existingLeads.map((l) => l.passCode));
+
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const timePart = Date.now().toString(36).toUpperCase().slice(-4);
+    let randPart = '';
+    if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+      const bytes = new Uint8Array(2);
+      crypto.getRandomValues(bytes);
+      randPart = Array.from(bytes)
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('')
+        .toUpperCase();
+    } else {
+      randPart = Math.floor(1000 + Math.random() * 9000).toString();
+    }
+    const candidate = `${prefix}-${timePart}${randPart}`;
+    if (!used.has(candidate)) {
+      return candidate;
+    }
+  }
+  return `${prefix}-${Date.now().toString(36).toUpperCase()}`;
+}
+
 export async function submitLeadToSupabaseAndCRM(input: {
   fullName: string;
   phone: string;
@@ -190,7 +218,8 @@ export async function submitLeadToSupabaseAndCRM(input: {
   isVisitRequest: boolean;
 }): Promise<{ lead: LeadRecord; allLeads: LeadRecord[] }> {
   const utm = captureUTMParams();
-  const randomNum = Math.floor(1000 + Math.random() * 9000);
+  const existing = getLeads();
+  const passCode = generateUniquePassCode(input.isVisitRequest, existing);
   const createdAt = new Date().toISOString();
 
   let syncStatus: 'supabase_ok' | 'local_queue' = 'local_queue';
@@ -200,6 +229,7 @@ export async function submitLeadToSupabaseAndCRM(input: {
   const crmWebhook = import.meta.env.VITE_CRM_WEBHOOK_URL as string | undefined;
 
   const dbPayload = {
+    pass_code: passCode,
     full_name: input.fullName.trim(),
     phone: input.phone.trim(),
     email: input.email.trim().toLowerCase(),
@@ -253,8 +283,8 @@ export async function submitLeadToSupabaseAndCRM(input: {
   }
 
   const lead: LeadRecord = {
-    id: `lead-${Date.now()}`,
-    passCode: input.isVisitRequest ? `INARA-VIS-${randomNum}` : `INARA-LED-${randomNum}`,
+    id: `lead-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    passCode,
     fullName: input.fullName.trim(),
     phone: input.phone.trim(),
     email: input.email.trim().toLowerCase(),
@@ -271,7 +301,6 @@ export async function submitLeadToSupabaseAndCRM(input: {
   };
 
   recordSubmissionHash(input.email, input.phone, input.interest);
-  const existing = getLeads();
   const allLeads = [lead, ...existing];
   saveLeads(allLeads);
 

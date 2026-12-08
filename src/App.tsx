@@ -1396,9 +1396,15 @@ export default function App() {
                   Contacto Registado com Sucesso!
                 </h3>
                 <p className="text-xs sm:text-sm text-[#5A6577] max-w-md mx-auto leading-relaxed">
-                  Obrigado, <strong>{submittedLead.fullName}</strong>. O seu pedido foi registado com origem{' '}
-                  <code className="font-mono-spec text-[#0F1724]">{submittedLead.utm.utm_source}</code>. A nossa equipa entrará em contacto pelo número{' '}
-                  <strong>{submittedLead.phone}</strong>.
+                  Obrigado, <strong>{submittedLead.fullName}</strong>. O seu pedido foi registado com sucesso (origem:{' '}
+                  <code className="font-mono-spec text-[#0F1724]">{submittedLead.utm.utm_source}</code>). A nossa equipa comercial entrará em contacto através do número oficial{' '}
+                  <a
+                    href="tel:+244923931373"
+                    className="font-bold text-[#0F1724] hover:text-[#9B773E] underline"
+                  >
+                    +244 923 931 373
+                  </a>
+                  .
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                   <button
