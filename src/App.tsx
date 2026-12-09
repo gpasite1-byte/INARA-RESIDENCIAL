@@ -441,7 +441,7 @@ export default function App() {
           CLEAN STICKY HEADER (Above Cover Image — Large Left Logo & Larger Nav)
       ===================================================================== */}
       <header className="sticky top-0 z-40 bg-white/98 backdrop-blur-md border-b border-[#E8E7E2] shadow-xs text-[#0F1724] transition-all">
-        <div className="w-full pl-2 pr-4 sm:pl-4 sm:pr-8 py-2.5 sm:py-3 flex items-center justify-between gap-4">
+        <div className="w-full px-5 sm:px-10 lg:px-14 py-2.5 sm:py-3 flex items-center justify-between gap-4">
           {/* Original INARA Logomarca (Large & Flush Left) + Finest Sub-brand */}
           <div className="flex items-center gap-4 shrink-0">
             <button
@@ -597,7 +597,7 @@ export default function App() {
       ===================================================================== */}
       <section
         id="hero"
-        className="relative w-full h-[360px] sm:h-[500px] lg:h-[620px] overflow-hidden bg-[#0F1724]"
+        className="relative w-full h-[430px] sm:h-[580px] lg:h-[720px] overflow-hidden bg-[#0F1724]"
       >
         {HERO_SLIDES.map((slide, idx) => {
           const active = idx === activeSlideIdx;
