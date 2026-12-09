@@ -438,82 +438,68 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[#F8F8F6] text-[#0F1724] antialiased font-sans">
       {/* =====================================================================
-          MINIMALIST FLOATING HEADER (Transparent over Hero -> Frosted White on Scroll)
+          CLEAN STICKY HEADER (Above Cover Image — Large Left Logo & Larger Nav)
       ===================================================================== */}
-      <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          isScrolled
-            ? 'bg-white/95 backdrop-blur-md border-b border-[#E8E7E2] shadow-xs text-[#0F1724]'
-            : 'bg-gradient-to-b from-[#0F1724]/70 via-[#0F1724]/30 to-transparent text-white'
-        }`}
-      >
-        <div className="w-full max-w-[1440px] mx-auto pl-2 pr-4 sm:pl-4 sm:pr-8 h-20 sm:h-24 flex items-center justify-between gap-4">
-          {/* Original INARA Logomarca + Finest Sub-brand */}
-          <div className="flex items-center gap-3.5">
+      <header className="sticky top-0 z-40 bg-white/98 backdrop-blur-md border-b border-[#E8E7E2] shadow-xs text-[#0F1724] transition-all">
+        <div className="w-full pl-2 pr-4 sm:pl-4 sm:pr-8 py-2.5 sm:py-3 flex items-center justify-between gap-4">
+          {/* Original INARA Logomarca (Large & Flush Left) + Finest Sub-brand */}
+          <div className="flex items-center gap-4 shrink-0">
             <button
               type="button"
               onClick={() => scrollToSection('hero')}
-              className="flex items-center gap-3 group cursor-pointer"
+              className="flex items-center group cursor-pointer"
               title="INARA Residencial Talatona"
             >
               <img
                 src="/media/logo/inara-logomarca-oficial.jpg"
                 alt="INARA RESIDÊNCIAL TALATONA"
-                className="h-16 sm:h-20 w-auto rounded-xl border border-white/25 object-contain group-hover:scale-103 transition-transform shadow-md"
+                className="h-20 sm:h-24 lg:h-28 w-auto rounded-xl border border-[#E8E7E2] object-contain group-hover:scale-103 transition-transform shadow-md"
               />
             </button>
-            <div className={`hidden xl:block h-7 w-px ${isScrolled ? 'bg-[#E8E7E2]' : 'bg-white/20'}`} />
-            <div className="hidden xl:block leading-none">
-              <span className={`block text-[10px] font-bold uppercase tracking-[0.22em] ${isScrolled ? 'text-[#0F1724]' : 'text-white'}`}>
+            <div className="hidden 2xl:block h-12 w-px bg-[#E8E7E2]" />
+            <div className="hidden 2xl:block leading-none">
+              <span className="block text-xs font-extrabold uppercase tracking-[0.22em] text-[#0F1724]">
                 FINEST
               </span>
-              <span className={`block text-[8.5px] font-semibold uppercase tracking-[0.16em] mt-1 ${isScrolled ? 'text-[#8A94A6]' : 'text-white/70'}`}>
+              <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] mt-1.5 text-[#5A6577]">
                 Investment Partners
               </span>
             </div>
           </div>
 
-          {/* Clean Minimalist Navigation */}
-          <nav
-            className={`hidden lg:flex items-center gap-6 text-xs font-semibold ${
-              isScrolled ? 'text-[#475569]' : 'text-white/85'
-            }`}
-          >
-            <button onClick={() => scrollToSection('institucional')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+          {/* Larger, High-Legibility Navigation */}
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-sm xl:text-[15px] font-bold text-[#1E293B]">
+            <button onClick={() => scrollToSection('institucional')} className="nav-link hover:text-[#0F1724] cursor-pointer py-1.5">
               Empreendimento
             </button>
-            <button onClick={() => scrollToSection('diferenciais')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+            <button onClick={() => scrollToSection('diferenciais')} className="nav-link hover:text-[#0F1724] cursor-pointer py-1.5">
               Diferenciais
             </button>
-            <button onClick={() => scrollToSection('galeria')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+            <button onClick={() => scrollToSection('galeria')} className="nav-link hover:text-[#0F1724] cursor-pointer py-1.5">
               Galeria
             </button>
-            <button onClick={() => scrollToSection('plantas')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+            <button onClick={() => scrollToSection('plantas')} className="nav-link hover:text-[#0F1724] cursor-pointer py-1.5">
               Plantas T4
             </button>
-            <button onClick={() => scrollToSection('ecommerce')} className={`nav-link font-bold cursor-pointer py-1 ${isScrolled ? 'text-[#9B773E] hover:text-[#0F1724]' : 'text-[#DFC08A] hover:text-white'}`}>
+            <button onClick={() => scrollToSection('ecommerce')} className="nav-link text-[#9B773E] hover:text-[#0F1724] font-extrabold cursor-pointer py-1.5">
               Reservas &amp; Serviços
             </button>
-            <button onClick={() => scrollToSection('localizacao')} className={`nav-link cursor-pointer py-1 ${isScrolled ? 'hover:text-[#0F1724]' : 'hover:text-white'}`}>
+            <button onClick={() => scrollToSection('localizacao')} className="nav-link hover:text-[#0F1724] cursor-pointer py-1.5">
               Localização
             </button>
           </nav>
 
           {/* Header Actions: Cart + Protected Admin + Schedule CTA */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden sm:flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
               title="Meu Pedido E-commerce"
-              className={`px-3.5 py-2 rounded-full border text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all ${
-                isScrolled
-                  ? 'border-[#E8E7E2] hover:border-[#C49A5C] bg-[#F8F8F6] text-[#0F1724]'
-                  : 'border-white/25 hover:border-[#C49A5C] bg-white/10 backdrop-blur-md text-white'
-              }`}
+              className="px-4 py-2.5 rounded-full border border-[#E8E7E2] hover:border-[#C49A5C] bg-[#F8F8F6] text-[#0F1724] text-xs xl:text-sm font-bold cursor-pointer flex items-center gap-2 transition-all"
             >
-              <ShoppingBag className="w-3.5 h-3.5 text-[#C49A5C]" />
+              <ShoppingBag className="w-4 h-4 text-[#C49A5C]" />
               <span className="hidden xl:inline">Pedido</span>
-              <span className="px-1.5 py-0.5 rounded-full bg-[#C49A5C] text-[#0F1724] text-[10px] font-mono-spec font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-[#C49A5C] text-[#0F1724] text-[11px] font-mono-spec font-bold">
                 {totalCartItems}
               </span>
             </button>
@@ -522,26 +508,18 @@ export default function App() {
               type="button"
               onClick={() => setIsAdminOpen(true)}
               title="Painel Administrativo Protegido"
-              className={`px-3 py-2 rounded-full border text-xs font-semibold cursor-pointer flex items-center gap-1.5 transition-all ${
-                isScrolled
-                  ? 'border-[#E8E7E2] hover:border-[#0F1724] bg-white text-[#5A6577] hover:text-[#0F1724]'
-                  : 'border-white/20 hover:border-white/50 bg-white/5 backdrop-blur-md text-white/80 hover:text-white'
-              }`}
+              className="px-3.5 py-2.5 rounded-full border border-[#E8E7E2] hover:border-[#0F1724] bg-white text-[#475569] hover:text-[#0F1724] text-xs xl:text-sm font-bold cursor-pointer flex items-center gap-1.5 transition-all"
             >
-              <Lock className="w-3.5 h-3.5 text-[#C49A5C]" />
+              <Lock className="w-4 h-4 text-[#C49A5C]" />
               <span className="hidden xl:inline">Admin</span>
             </button>
 
             <button
               type="button"
               onClick={() => scrollToSection('agendar')}
-              className={`btn-sheen px-4 py-2 rounded-full text-xs font-semibold cursor-pointer flex items-center gap-1.5 shadow-sm transition-all ${
-                isScrolled
-                  ? 'bg-[#0F1724] hover:bg-[#1B2638] text-white'
-                  : 'bg-[#C49A5C] hover:bg-[#B58E52] text-[#0F1724]'
-              }`}
+              className="btn-sheen px-5 py-3 rounded-full bg-[#0F1724] hover:bg-[#1B2638] text-white text-xs xl:text-sm font-bold cursor-pointer flex items-center gap-2 shadow-sm transition-all"
             >
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-4 h-4 text-[#C49A5C]" />
               <span>Agendar Visita</span>
             </button>
           </div>
@@ -550,19 +528,17 @@ export default function App() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className={`lg:hidden p-2 rounded-xl border ${
-              isScrolled ? 'border-[#E8E7E2] text-[#0F1724]' : 'border-white/25 text-white'
-            }`}
+            className="lg:hidden p-2.5 rounded-xl border border-[#E8E7E2] text-[#0F1724]"
             aria-label="Abrir menu"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
 
         {/* Mobile Dropdown */}
         {mobileMenuOpen && (
           <div className="lg:hidden bg-white border-t border-[#E8E7E2] px-6 py-5 space-y-4">
-            <div className="flex flex-col gap-2.5 text-sm font-semibold text-[#0F1724]">
+            <div className="flex flex-col gap-2.5 text-base font-bold text-[#0F1724]">
               <button onClick={() => scrollToSection('institucional')} className="text-left py-1.5">Empreendimento</button>
               <button onClick={() => scrollToSection('diferenciais')} className="text-left py-1.5">Diferenciais</button>
               <button onClick={() => scrollToSection('galeria')} className="text-left py-1.5">Galeria</button>
@@ -617,96 +593,100 @@ export default function App() {
       </header>
 
       {/* =====================================================================
-          1. HERO SECTION (Balanced Height — Zero Vertical Void)
+          1. HERO COVER IMAGE — 100% CLEAN, BELOW HEADER, ZERO TEXT OVER IMAGE
       ===================================================================== */}
       <section
         id="hero"
-        className="relative min-h-[560px] sm:min-h-[620px] lg:h-[76vh] lg:max-h-[740px] flex items-end overflow-hidden bg-[#0F1724] pt-24"
+        className="relative w-full h-[360px] sm:h-[500px] lg:h-[620px] overflow-hidden bg-[#0F1724]"
       >
-        {/* Background Slideshow with Subtle Ken Burns */}
-        <div className="absolute inset-0 z-0">
-          {HERO_SLIDES.map((slide, idx) => {
-            const active = idx === activeSlideIdx;
-            return (
-              <div
-                key={slide.id}
-                className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
-                  active ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+        {HERO_SLIDES.map((slide, idx) => {
+          const active = idx === activeSlideIdx;
+          return (
+            <div
+              key={slide.id}
+              className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                active ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+              }`}
+            >
+              <img
+                key={active ? `${slide.id}-on` : slide.id}
+                src={slide.src}
+                alt={slide.label}
+                fetchPriority={idx === 0 ? 'high' : 'auto'}
+                decoding="async"
+                className={`w-full h-full object-cover object-center ${
+                  active ? 'animate-ken-burns' : ''
                 }`}
-              >
-                <img
-                  key={active ? `${slide.id}-on` : slide.id}
-                  src={slide.src}
-                  alt={slide.label}
-                  fetchPriority={idx === 0 ? 'high' : 'auto'}
-                  decoding="async"
-                  className={`w-full h-full object-cover object-center ${
-                    active ? 'animate-ken-burns' : ''
+              />
+            </div>
+          );
+        })}
+      </section>
+
+      {/* =====================================================================
+          1.5 HERO PRESENTATION BAR (Moved Cleanly Below the Cover Image)
+      ===================================================================== */}
+      <section className="bg-white border-b border-[#E8E7E2] px-4 sm:px-8 py-8 sm:py-10">
+        <div className="max-w-[1280px] mx-auto space-y-6">
+          {/* Slide Switcher + 3D Disclosure Note (Off the image, clean bar) */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#EFECE6]">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {HERO_SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  onClick={() => setActiveSlideIdx(idx)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer border ${
+                    idx === activeSlideIdx
+                      ? 'bg-[#0F1724] text-white border-[#0F1724]'
+                      : 'bg-[#F8F8F6] text-[#5A6577] border-[#E8E7E2] hover:border-[#C49A5C]'
                   }`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0F1724]/88 via-[#0F1724]/45 to-[#0F1724]/35" />
+                >
+                  {slide.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px] font-medium text-[#8A94A6]">
+              {HERO_SLIDES[activeSlideIdx].disclosure}
+            </span>
+          </div>
+
+          {/* Title, Description & Primary CTAs cleanly positioned below the cover */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#F8F8F6] border border-[#E8E7E2] text-[#9B773E] text-[11px] font-bold uppercase tracking-[0.2em]">
+                <MapPin className="w-3.5 h-3.5 text-[#C49A5C]" />
+                <span>Via A4A · Talatona, Luanda</span>
               </div>
-            );
-          })}
-        </div>
 
-        {/* Clear 3D Disclosure Badge (Spec §7) */}
-        <div className="absolute top-24 right-5 sm:top-24 sm:right-8 z-20 px-3 py-1 rounded-full bg-[#0F1724]/65 backdrop-blur-md border border-white/15 text-[10px] font-medium text-white/80 tracking-wide">
-          {HERO_SLIDES[activeSlideIdx].disclosure}
-        </div>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.08] tracking-tight text-[#0F1724]">
+                INARA Residencial{' '}
+                <span className="text-[#9B773E]">Talatona.</span>
+              </h1>
 
-        {/* Hero Copy */}
-        <div className="relative z-20 max-w-[1280px] w-full mx-auto px-4 sm:px-8 py-10 sm:py-14">
-          <div className="max-w-2xl space-y-4 text-white">
-            <div className="hero-rise inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-[#C49A5C]/40 text-[#DFC08A] text-[10.5px] font-bold uppercase tracking-[0.22em]">
-              <MapPin className="w-3.5 h-3.5 text-[#C49A5C]" />
-              <span>Via A4A · Talatona, Luanda</span>
+              <p className="text-sm sm:text-base text-[#5A6577] leading-relaxed max-w-2xl">
+                Condomínio fechado de alto padrão composto por <strong className="text-[#0F1724]">30 moradias unifamiliares T4 Duplex de 217 m²</strong>, em terreno de 10.000 m², com clube de lazer privativo no Lote 31 e parceria de financiamento <strong className="text-[#0F1724]">Standard Bank Angola</strong>.
+              </p>
             </div>
 
-            <h1 className="hero-rise hero-rise-delay-1 text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.08] tracking-tight text-white">
-              INARA Residencial{' '}
-              <span className="text-shimmer-gold block sm:inline">Talatona.</span>
-            </h1>
-
-            <p className="hero-rise hero-rise-delay-2 text-sm sm:text-base text-slate-200/90 leading-relaxed max-w-xl font-normal">
-              Condomínio fechado de alto padrão composto por <strong>30 moradias unifamiliares T4 Duplex de 217 m²</strong>, em terreno de 10.000 m², com clube de lazer privativo no Lote 31 e parceria de financiamento <strong>Standard Bank Angola</strong>.
-            </p>
-
-            <div className="hero-rise hero-rise-delay-3 pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row lg:justify-end gap-3">
               <button
                 type="button"
                 onClick={() => scrollToSection('agendar')}
-                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#C49A5C] hover:bg-[#B58E52] text-[#0F1724] text-xs font-bold uppercase tracking-wider shadow-lg transition-all cursor-pointer"
+                className="btn-sheen inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0F1724] hover:bg-[#1B2638] text-white text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md transition-all cursor-pointer"
               >
-                <Calendar className="w-4 h-4" />
+                <Calendar className="w-4 h-4 text-[#C49A5C]" />
                 <span>Agendar Visita Privada</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => scrollToSection('ecommerce')}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/25 text-white text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#F8F8F6] hover:bg-[#EFECE6] border border-[#E8E7E2] text-[#0F1724] text-xs sm:text-sm font-bold uppercase tracking-wider transition-all cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4 text-[#DFC08A]" />
+                <ShoppingBag className="w-4 h-4 text-[#C49A5C]" />
                 <span>Reservas &amp; Serviços</span>
               </button>
-            </div>
-            {/* Minimal Slide Switcher — Flows cleanly on mobile, anchored right on desktop */}
-            <div className="pt-3 sm:pt-0 sm:absolute sm:bottom-6 sm:right-8 z-20 flex flex-wrap items-center gap-1.5 bg-[#0F1724]/70 backdrop-blur-md p-1 rounded-full border border-white/15 w-fit">
-              {HERO_SLIDES.map((slide, idx) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => setActiveSlideIdx(idx)}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
-                    idx === activeSlideIdx
-                      ? 'bg-white text-[#0F1724]'
-                      : 'text-white/75 hover:text-white'
-                  }`}
-                >
-                  {slide.label}
-                </button>
-              ))}
             </div>
           </div>
         </div>
