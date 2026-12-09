@@ -447,7 +447,7 @@ export default function App() {
             : 'bg-gradient-to-b from-[#0F1724]/70 via-[#0F1724]/30 to-transparent text-white'
         }`}
       >
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-18 sm:h-20 flex items-center justify-between gap-4">
+        <div className="w-full max-w-[1440px] mx-auto pl-2 pr-4 sm:pl-4 sm:pr-8 h-20 sm:h-24 flex items-center justify-between gap-4">
           {/* Original INARA Logomarca + Finest Sub-brand */}
           <div className="flex items-center gap-3.5">
             <button
@@ -459,7 +459,7 @@ export default function App() {
               <img
                 src="/media/logo/inara-logomarca-oficial.jpg"
                 alt="INARA RESIDÊNCIAL TALATONA"
-                className="h-11 sm:h-13 w-auto rounded-lg border border-white/20 object-contain group-hover:scale-103 transition-transform shadow-sm"
+                className="h-16 sm:h-20 w-auto rounded-xl border border-white/25 object-contain group-hover:scale-103 transition-transform shadow-md"
               />
             </button>
             <div className={`hidden xl:block h-7 w-px ${isScrolled ? 'bg-[#E8E7E2]' : 'bg-white/20'}`} />
@@ -621,7 +621,7 @@ export default function App() {
       ===================================================================== */}
       <section
         id="hero"
-        className="relative min-h-[560px] sm:min-h-[620px] lg:h-[76vh] lg:max-h-[740px] flex items-end overflow-hidden bg-[#0F1724] pt-20"
+        className="relative min-h-[560px] sm:min-h-[620px] lg:h-[76vh] lg:max-h-[740px] flex items-end overflow-hidden bg-[#0F1724] pt-24"
       >
         {/* Background Slideshow with Subtle Ken Burns */}
         <div className="absolute inset-0 z-0">
